@@ -84,7 +84,7 @@ let hw, hh, particles = [], dataChars = [];
 
 const sinColors = ['#4a90d9', '#d4a017', '#3a6bc9', '#d84a9e', '#d9742a', '#2ad96e', '#e63232'];
 /* 首屏配色：金烬 + 血火星 —— 日蚀皮肤层的金线/血块双色；依旧单色暖调，不掺七罪彩 */
-const heroPalette = ['#c9a86a', '#a8814e', '#e9cf8f', '#8e211a', '#a83226', '#6e1712'];
+const heroPalette = ['#948b7d', '#6e665c', '#b3a996', '#8e3b30', '#a64a3c', '#47231d'];
 
 function resizeHero() {
   hw = heroCanvas.width = window.innerWidth;
@@ -145,7 +145,7 @@ let heroTime = 0;
 function drawHero() {
   requestAnimationFrame(drawHero);
   if (!heroVisible) return;
-  hctx.fillStyle = 'rgba(4,8,10,0.16)';   /* 哥特冷调：冷黑拖尾 */
+  hctx.fillStyle = 'rgba(20,16,12,0.16)';   /* SE7EN 调：暖炭拖尾 */
   hctx.fillRect(0, 0, hw, hh);
 
   heroTime += 0.005;
@@ -156,7 +156,7 @@ function drawHero() {
   // 中央光：血色暮光（参考图 8 的暗红天光），而非金色光斑
   hctx.globalAlpha = 0.04;
   const grad = hctx.createRadialGradient(hw/2, hh/2, 0, hw/2, hh/2, Math.min(hw, hh) * 0.42);
-  grad.addColorStop(0, 'rgba(150,205,210,0.30)');   /* 花窗冷光 */
+  grad.addColorStop(0, 'rgba(168,152,132,0.22)');   /* 海报式暖灰暮光 */
   grad.addColorStop(1, 'transparent');
   hctx.fillStyle = grad;
   hctx.fillRect(0, 0, hw, hh);

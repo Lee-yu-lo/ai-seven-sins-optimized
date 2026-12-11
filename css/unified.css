@@ -6,21 +6,22 @@
    ============================================================ */
 
 :root {
-  /* ── 基底 60% ── */
-  --void: #0C0708;
-  --panel: #120A0B;
-  --lift: #170C0D;
-  /* ── 血红 10% ── */
-  --blood: #9E2B20;
-  --ember: #C04434;
-  --vein: #5E1A14;
-  /* ── 骨白灰阶 30% ── */
-  --bone: #D6CEC1;
-  --ash: #8A8378;
-  --crack: #3A322D;
-  /* ── 点缀 ≤5%，语义锁定：青=机器状态/数据；金=罗马数字/拉丁铭文 ── */
-  --cinereus: #6E9AA0;
-  --aurum: #C9A86A;
+  /* ── SE7EN 海报参考调色（2026-12-12）：降饱和暖灰褐 · 哑光砖红 ── */
+  /* ── 基底 60%：炭褐黑，不再纯黑 ── */
+  --void: #14100C;
+  --panel: #1C1712;
+  --lift: #241E17;
+  /* ── 红 10%：海报楼梯砖红 / 题名"7"，全部哑光 ── */
+  --blood: #8E3B30;
+  --ember: #A64A3C;
+  --vein: #47231D;
+  /* ── 骨白灰阶 30%：纸灰白 + 暖中灰 ── */
+  --bone: #D9D2C5;
+  --ash: #948B7D;
+  --crack: #3E382F;
+  /* ── 点缀 ≤5%：进一步降饱和 ── */
+  --cinereus: #7E939A;
+  --aurum: #A89872;
 
   /* ── 字体栈（覆盖 style.css 的 macOS 私有字体，全平台一致）── */
   --script: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;   /* 手写标语 → 告解斜体 */
@@ -32,6 +33,13 @@
   --gold: var(--aurum);
 }
 
+/* ── 内容图像：降饱和融入海报质感（AI 图各自的蓝金粉不再突兀）── */
+.sin-card img, .symbol-card img, .symbol-mark img,
+.exhibition-media img, .press-kit img, .file-card img {
+  filter: saturate(0.28) sepia(0.24) contrast(1.05) brightness(0.9);
+}
+.sin-card:hover img, .symbol-card:hover img { filter: saturate(0.6) sepia(0.1); transition: filter 0.4s ease; }
+
 /* ── 全局基调：虚空黑基底 + 骨白正文 ── */
 html { scrollbar-color: #3A322D #0C0708; }
 ::-webkit-scrollbar { width: 10px; }
@@ -40,12 +48,17 @@ html { scrollbar-color: #3A322D #0C0708; }
 ::-webkit-scrollbar-thumb:hover { background: #9E2B20; }
 ::selection { background: rgba(158, 43, 32, 0.4); color: #F6F1E4; }
 
-/* ── 首屏告解标语：骨白斜体 + 血红微光（替换金色手写） ── */
+/* ── 首屏：海报式雨雾炭灰 + 暗砖红余光（替换纯黑+艳红夜雾） ── */
+#hero {
+  background:
+    radial-gradient(ellipse 90% 34% at 50% 88%, rgba(71, 35, 29, 0.32) 0%, transparent 68%),
+    radial-gradient(ellipse at 50% 38%, #241E17 0%, #171310 46%, #0E0B09 100%) !important;
+}
 .hero-script {
   color: var(--bone) !important;
   font-style: italic;
   font-weight: 600;
-  text-shadow: 0 0 30px rgba(158, 43, 32, 0.45) !important;
+  text-shadow: 0 0 26px rgba(142, 59, 48, 0.38) !important;
 }
 .hero-script::after {
   content: ".";
@@ -84,7 +97,7 @@ html { scrollbar-color: #3A322D #0C0708; }
   --pq-ink-faint: #6B645A;
   --pq-rule: rgba(214, 206, 193, 0.10);
   --pq-rule-strong: rgba(214, 206, 193, 0.22);
-  --pq-seal: #C04434;
+  --pq-seal: #A64A3C;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14'%3E%3Cpath d='M0 7 Q 15 2 30 7 T 60 7 T 90 7 T 120 7' fill='none' stroke='%23d6cec1' stroke-opacity='.05' stroke-width='.9'/%3E%3C/svg%3E"),
     linear-gradient(180deg, #120A0B 0%, #0C0708 55%, #050303 100%);
