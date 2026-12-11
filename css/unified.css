@@ -1,0 +1,269 @@
+/* ============================================================
+   UNIFIED LAYER v1212a — 《没有第十五站》界面优化方案落地层
+   依据：《网站界面优化方案》(2026-12-12) 第四章色卡 / 第五章字体 / 第六章交互律
+   原则：本层加载于 style.css 之后、皮肤层已全部移除。
+   色彩单一令牌源：黑 60% · 骨白灰阶 30% · 血红 10% · 青/金 ≤5%（语义锁定）
+   ============================================================ */
+
+:root {
+  /* ── 基底 60% ── */
+  --void: #0C0708;
+  --panel: #120A0B;
+  --lift: #170C0D;
+  /* ── 血红 10% ── */
+  --blood: #9E2B20;
+  --ember: #C04434;
+  --vein: #5E1A14;
+  /* ── 骨白灰阶 30% ── */
+  --bone: #D6CEC1;
+  --ash: #8A8378;
+  --crack: #3A322D;
+  /* ── 点缀 ≤5%，语义锁定：青=机器状态/数据；金=罗马数字/拉丁铭文 ── */
+  --cinereus: #6E9AA0;
+  --aurum: #C9A86A;
+
+  /* ── 字体栈（覆盖 style.css 的 macOS 私有字体，全平台一致）── */
+  --script: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;   /* 手写标语 → 告解斜体 */
+  --serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;          /* 中文衬线：碑铭仪式感 */
+  --display-en: 'Cinzel', 'Noto Serif SC', serif;                  /* 英文标题：罗马碑铭大写 */
+  --mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+  /* 兼容旧变量语义重指向 */
+  --gold: var(--aurum);
+}
+
+/* ── 全局基调：虚空黑基底 + 骨白正文 ── */
+html { scrollbar-color: #3A322D #0C0708; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #0C0708; }
+::-webkit-scrollbar-thumb { background: #3A322D; border-radius: 5px; border: 2px solid #0C0708; }
+::-webkit-scrollbar-thumb:hover { background: #9E2B20; }
+::selection { background: rgba(158, 43, 32, 0.4); color: #F6F1E4; }
+
+/* ── 首屏告解标语：骨白斜体 + 血红微光（替换金色手写） ── */
+.hero-script {
+  color: var(--bone) !important;
+  font-style: italic;
+  font-weight: 600;
+  text-shadow: 0 0 30px rgba(158, 43, 32, 0.45) !important;
+}
+.hero-script::after {
+  content: ".";
+  color: var(--ember);
+  font-style: normal;
+}
+
+/* ── 英文碑铭体：英文副题 / 章节眉标 ── */
+.hero-title-en { font-family: var(--display-en); letter-spacing: 0.14em; }
+
+/* ============================================================
+   语言切换统一组件（第六章：两套残留 → 一种形态）
+   未激活 = 骨白描边胶囊 + 灰烬文字；激活 = 血红填充 + 骨白文字
+   ============================================================ */
+.about-lang-toggle {
+  gap: 0 !important;
+  background: transparent !important;
+  border: 1px solid var(--crack);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.about-lang-btn {
+  background: transparent !important;
+  border: none;
+  color: var(--ash) !important;
+  border-radius: 0;
+  position: relative;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.about-lang-btn:hover { color: var(--bone) !important; }
+.about-lang-btn.active {
+  background: var(--blood) !important;
+  color: var(--bone) !important;
+  text-shadow: none;
+}
+.about-lang-btn.active:hover { color: #F6F1E4 !important; }
+/* 相邻按钮描边分隔 */
+.about-lang-btn + .about-lang-btn { border-left: 1px solid var(--crack); }
+.about-lang-btn.active + .about-lang-btn { border-left: none; }
+
+/* ============================================================
+   导航统一：骨白压边（替换金线）+ 版本戳
+   ============================================================ */
+#nav { border-bottom: 1px solid rgba(214, 206, 193, 0.12) !important; box-shadow: 0 1px 0 rgba(0,0,0,0.6), 0 6px 24px -14px rgba(0,0,0,0.8) !important; }
+.nav-page-link {
+  border: 1px solid var(--crack) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  text-shadow: none !important;
+  color: var(--ash);
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+.nav-page-link:hover { color: var(--ember); border-color: var(--blood) !important; }
+.nav-build { color: var(--cinereus); letter-spacing: 0.18em; }
+
+/* ============================================================
+   交互反馈统一律（第六章）
+   hover = 文字 → 亮红；卡片 = 抬升 + 血红描边生长
+   ============================================================ */
+#nav a[data-nav] { position: relative; transition: color 0.3s ease; }
+#nav a[data-nav]::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 100%; bottom: -4px;
+  height: 1px;
+  background: var(--ember);
+  transition: right 0.3s ease;
+}
+#nav a[data-nav]:hover { color: var(--bone); }
+#nav a[data-nav]:hover::after { right: 0; }
+
+html.js .sin-card, html.js .file-card, html.js .symbol-card,
+html.js .theory-card, html.js .method-step, html.js .outcome-card {
+  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+html.js .sin-card:hover, html.js .file-card:hover, html.js .symbol-card:hover,
+html.js .theory-card:hover, html.js .method-step:hover, html.js .outcome-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(192, 68, 52, 0.55) !important;
+  box-shadow: 0 14px 34px -18px rgba(158, 43, 32, 0.55);
+}
+
+/* ── 面板入场：虚空黑中淡入 + 上移（JS 就绪时才启用，防内容不可见）── */
+html.js #research .section-inner,
+html.js #exhibition .section-inner,
+html.js #process .section-inner,
+html.js #plan .section-inner,
+html.js #files .section-inner,
+html.js #press-kit .section-inner {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+html.js .revealed { opacity: 1 !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html.js .section-inner { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* ============================================================
+   苦路滚动进度 HUD（第六章「滚动即苦路」）
+   右下角常驻：当前站数（罗马数字）+ 细进度线
+   ============================================================ */
+#station-hud {
+  position: fixed;
+  right: 18px;
+  bottom: 16px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(12, 7, 8, 0.82);
+  border: 1px solid var(--crack);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  color: var(--ash);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+#station-hud .hud-num { color: var(--bone); font-size: 0.78rem; letter-spacing: 0.14em; min-width: 3.2em; text-align: right; }
+#station-hud .hud-sep { color: var(--crack); }
+#station-hud .hud-total { color: var(--aurum); }   /* 拉丁数字唯一用金处 */
+#station-hud .hud-bar {
+  display: block; width: 64px; height: 2px;
+  background: var(--crack); border-radius: 2px; overflow: hidden;
+}
+#station-hud .hud-bar b { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--blood), var(--ember)); transition: width 0.15s linear; }
+#station-hud.hud-void { border-color: var(--blood); }
+#station-hud.hud-void .hud-num { color: var(--ember); text-shadow: 0 0 12px rgba(192, 68, 52, 0.7); }
+#station-hud.hud-void .hud-label { color: var(--ember); }
+#station-hud .hud-label { letter-spacing: 0.3em; }
+@media (max-width: 640px) { #station-hud { right: 10px; bottom: 10px; padding: 6px 10px; } #station-hud .hud-bar { width: 40px; } }
+
+/* 首屏苦路轨道当前站高亮（亮红高亮 + 礼金描边） */
+.hero-rail span.rail-active { color: var(--ember) !important; border-color: var(--aurum) !important; text-shadow: 0 0 10px rgba(192,68,52,.6); }
+.hero-rail span { transition: color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
+
+/* ============================================================
+   研究档案抽屉（第三章 3.2：研究 8 节并为 3 组，默认折叠）
+   ============================================================ */
+.rf-group-head {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 2.6rem 0 0;
+  padding: 1.1rem 1.3rem;
+  background: linear-gradient(180deg, rgba(23, 12, 13, 0.85), rgba(12, 7, 8, 0.6));
+  border: 1px solid var(--crack);
+  border-left: 3px solid var(--blood);
+  border-radius: 3px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+.rf-group-head:hover { border-color: rgba(192, 68, 52, 0.5); }
+.rf-group-head .rf-group-title {
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--bone);
+  letter-spacing: 0.06em;
+}
+.rf-group-head .rf-group-sub {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--cinereus);
+}
+.rf-group-head .rf-group-caret {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ash);
+  transition: transform 0.3s ease;
+}
+.rf-group-head.open .rf-group-caret { transform: rotate(180deg); color: var(--ember); }
+.rf-member.rf-collapsed { display: none !important; }
+
+/* ============================================================
+   技术资产折叠（第三章 3.2：3 行摘要 + 查看全部）
+   ============================================================ */
+.files-collapse-btn {
+  display: block;
+  margin: 1.6rem auto 0;
+  padding: 0.7rem 2.2rem;
+  background: transparent;
+  border: 1px solid var(--crack);
+  border-radius: 999px;
+  color: var(--ash);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.25em;
+  cursor: pointer;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+.files-collapse-btn:hover { color: var(--ember); border-color: var(--blood); }
+.file-card.file-hidden { display: none !important; }
+.files-grid.files-expanded .file-card.file-hidden { display: flex !important; }
+
+/* ============================================================
+   首屏宣言精简（第三章 3.2：首屏 ≤30 字，余文入折叠）
+   ============================================================ */
+.hero-overview p.hero-copy-hidden { display: none !important; }
+.hero-overview-toggle {
+  display: block;
+  margin: 0.4rem auto 0.2rem;
+  padding: 0.5rem 1.8rem;
+  background: transparent;
+  border: 1px solid var(--crack);
+  border-radius: 999px;
+  color: var(--ash);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  cursor: pointer;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+.hero-overview-toggle:hover { color: var(--bone); border-color: var(--blood); }
