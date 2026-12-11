@@ -298,3 +298,6 @@ html.js .revealed { opacity: 1 !important; transform: none !important; }
 
 /* ── 导航防换行 ── */
 #nav a[data-nav], .nav-links a, .nav-logo, .nav-time, .nav-build, .nav-page-link { white-space: nowrap; }
+
+/* ── 导航防换行 ── */
+#nav a[data-nav], .nav-links a, .nav-logo, .nav-time, .nav-build, .nav-page-link { white-space: nowrap; }
