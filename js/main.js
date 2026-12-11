@@ -93,77 +93,43 @@ function resizeHero() {
 resizeHero();
 window.addEventListener('resize', resizeHero);
 
-// Data stream characters
-const dataCharsStr = '01AITHE七宗罪食欲贪婪懒惰色欲傲慢嫉妒愤怒XIVVVIIIIIX∑∆∂∇∞†';
-for (let i = 0; i < 60; i++) dataChars.push(dataCharsStr[Math.floor(Math.random() * dataCharsStr.length)]);
-
-// Particles
-class Particle {
-  constructor() { this.reset(); }
-  reset() {
-    this.x = Math.random() * hw;
-    this.y = hh + Math.random() * 200;
-    this.size = 1 + Math.random() * 2;
-    this.speed = 0.3 + Math.random() * 0.9;   // 缓慢上浮，如香炉升起的烟尘
-    this.opacity = 0.09 + Math.random() * 0.33;
-    this.color = heroPalette[Math.floor(Math.random() * heroPalette.length)];
-    this.char = dataChars[Math.floor(Math.random() * dataChars.length)];
-    this.isChar = Math.random() > 0.84;       // 仅少量字符，保留"数据苦修"的寓意
-  }
-  update() {
-    this.y -= this.speed;
-    if (this.y < -20) this.reset();
-  }
-  draw() {
-    hctx.globalAlpha = this.opacity;
-    hctx.fillStyle = this.color;
-    if (this.isChar) {
-      hctx.font = '10px "JetBrains Mono", monospace';
-      hctx.fillText(this.char, this.x, this.y);
-    } else {
-      // 浮尘：柔和圆点。原为竖向长条（数据雨），赛博感过强，与圣所氛围不符
-      hctx.beginPath();
-      hctx.arc(this.x, this.y, this.size * 0.85, 0, Math.PI * 2);
-      hctx.fill();
-    }
-  }
+/* ── 首屏：海报式斜雨（《七宗罪》参考）——无发光、无字符、无金尘 ── */
+const raindrops = [];
+function resetDrop(d, initial) {
+  d.x = Math.random() * (hw + 240) - 120;
+  d.y = initial ? Math.random() * hh : -30 - Math.random() * 120;
+  d.len = 14 + Math.random() * 30;
+  d.speed = 7 + Math.random() * 8;
+  d.opacity = 0.05 + Math.random() * 0.11;
 }
+for (let i = 0; i < 110; i++) { const d = {}; resetDrop(d, true); raindrops.push(d); }
 
-/* 按设备能力自适应粒子数：低端设备 / 窄屏降级，避免滚动时掉帧 */
-const LOW_POWER = (navigator.hardwareConcurrency || 4) <= 4 || window.innerWidth < 768;
-const P_COUNT = LOW_POWER ? 34 : 72;   // 由 120 下调：浮尘宜稀疏，密集则显喧闹
-for (let i = 0; i < P_COUNT; i++) particles.push(new Particle());
-
-/* 首屏画布离开视口后停止绘制（保留空循环，几乎零开销） */
+/* 离开视口即停绘 */
 let heroVisible = true;
 if ('IntersectionObserver' in window && document.getElementById('hero')) {
   new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; }, { threshold: 0 })
     .observe(document.getElementById('hero'));
 }
 
-let heroTime = 0;
-function drawHero() {
-  requestAnimationFrame(drawHero);
+function drawRain() {
+  requestAnimationFrame(drawRain);
   if (!heroVisible) return;
-  hctx.fillStyle = 'rgba(20,16,12,0.16)';   /* SE7EN 调：暖炭拖尾 */
-  hctx.fillRect(0, 0, hw, hh);
-
-  heroTime += 0.005;
-
-  // Draw particles
-  particles.forEach(p => { p.update(); p.draw(); });
-
-  // 中央光：血色暮光（参考图 8 的暗红天光），而非金色光斑
-  hctx.globalAlpha = 0.04;
-  const grad = hctx.createRadialGradient(hw/2, hh/2, 0, hw/2, hh/2, Math.min(hw, hh) * 0.42);
-  grad.addColorStop(0, 'rgba(168,152,132,0.22)');   /* 海报式暖灰暮光 */
-  grad.addColorStop(1, 'transparent');
-  hctx.fillStyle = grad;
-  hctx.fillRect(0, 0, hw, hh);
-
+  hctx.clearRect(0, 0, hw, hh);
+  hctx.lineWidth = 1;
+  hctx.strokeStyle = '#2B2721';
+  raindrops.forEach(d => {
+    d.y += d.speed;
+    d.x -= d.speed * 0.22;
+    if (d.y > hh + 40) resetDrop(d, false);
+    hctx.globalAlpha = d.opacity;
+    hctx.beginPath();
+    hctx.moveTo(d.x, d.y);
+    hctx.lineTo(d.x - d.len * 0.22, d.y + d.len);
+    hctx.stroke();
+  });
   hctx.globalAlpha = 1;
 }
-drawHero();
+drawRain();
 
 /* ===== SCROLL REVEAL =====
    注意：threshold 必须为 0 —— 符号/研究等板块内嵌装置后高达 6000px+，
