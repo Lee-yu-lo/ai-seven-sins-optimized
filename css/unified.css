@@ -352,3 +352,51 @@ html.js .revealed { opacity: 1 !important; transform: none !important; }
   transition: color 0.3s ease, border-color 0.3s ease;
 }
 .hero-overview-toggle:hover { color: var(--bone); border-color: var(--blood); }
+
+/* ============================================================
+   SEPIA FOG MODE（1212f）—— 按《七宗罪》海报实测色翻制氛围
+   海报取色：主色 #706d65/#8d8a81/#9f9d93（暖灰中调），暗部 #39312d/#1e1917
+   ============================================================ */
+body { background: #1E1A15; }
+
+/* 全站胶片颗粒（海报质感的关键） */
+body::after {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 1800;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+}
+/* 四周暗角（海报的暗房边缘） */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 1790;
+  background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 52%, rgba(12, 10, 7, 0.42) 100%);
+}
+
+/* 区块底色：近黑 → 暖灰雾（整页提亮两档，进入海报灰域） */
+.section-dark, #about, #research, #sins, #symbols, #exhibition,
+#process, #plan, #files, #press-kit, footer {
+  background: linear-gradient(180deg, #2A241B 0%, #1E1A15 100%) !important;
+}
+#loader { background: #1E1A15 !important; }
+#nav { background: rgba(30, 26, 21, 0.92) !important; }
+#station-hud { background: rgba(30, 26, 21, 0.85); border-color: var(--crack); }
+
+/* 首屏：海报天空雾光从顶部沉降（上灰雾 → 下暗部） */
+#hero {
+  background:
+    radial-gradient(ellipse 90% 30% at 50% 96%, rgba(71, 35, 29, 0.30) 0%, transparent 66%),
+    linear-gradient(180deg, #57513F 0%, #3B3529 30%, #241F17 62%, #17130E 100%) !important;
+}
+.hero-vignette, .hero-grain { opacity: 0.5 !important; }
+
+/* 卡片面板同步进入灰域 */
+.sin-card, .file-card, .symbol-card, .theory-card, .method-step,
+.outcome-card, .survey-card, .refcase-card, .innovation-card,
+.feasibility-card, .plan-phase, .exhibition-spec-card, .refs-category {
+  background: #292319 !important;
+  border-color: #3E382F !important;
+}
