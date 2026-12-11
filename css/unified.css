@@ -301,3 +301,14 @@ html.js .revealed { opacity: 1 !important; transform: none !important; }
 
 /* ── 导航防换行 ── */
 #nav a[data-nav], .nav-links a, .nav-logo, .nav-time, .nav-build, .nav-page-link { white-space: nowrap; }
+
+/* ============================================================
+   DIRECT SWAP v1212h — 首屏 = 海报原图本身（用户指令：直接换，不发挥）
+   我方一切再创作层全部让位：雨画布/字标/晕影/颗粒/文案层隐藏
+   ============================================================ */
+#hero {
+  background: #57524B url("../assets/images/poster.jpg") center / contain no-repeat !important;
+  min-height: 100vh;
+}
+#hero .hero-content, #hero-canvas, .hero-vignette, .hero-grain,
+.hero-watermark, .hero-halo, .hero-seal-text, .sin-stack { display: none !important; }
