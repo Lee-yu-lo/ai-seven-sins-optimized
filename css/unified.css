@@ -57,6 +57,19 @@ html { scrollbar-color: #3A322D #0C0708; }
 .hero-title-en { font-family: var(--display-en); letter-spacing: 0.14em; }
 
 /* ============================================================
+   罪色收归：七宗罪不再各带杂色，统一血红体系（一色一语义）
+   JS 会内联写 --sin-color / --accent-color，用 !important 覆盖
+   ============================================================ */
+.sin-card { --sin-color: var(--ember) !important; }
+.sm-sin, .symbol-card, .exhibition-spec-icon, .feasibility-icon { --sc: var(--ember) !important; }
+.exhibition-spec-icon, .feasibility-icon { --c: var(--ember) !important; }
+.symbol-num { color: var(--ember) !important; }
+.sin-detail-panel, #sin-detail { --sin-color: var(--ember) !important; }
+#sin-detail-num { color: var(--ember) !important; text-shadow: none !important; }
+:root { --accent-color: var(--ember) !important; }
+:root { --pending: var(--ember) !important; }   /* 「进行中/冲突」陈金 → 血红 */
+
+/* ============================================================
    宣言区 ZONE-ARCHIVE：羊皮纸 → 虚空档案（暗黑统一）
    基础样式该区为米黄纸底 + 铁胆墨（原被皮肤层覆盖，现重定义为暗色面板）
    ============================================================ */
