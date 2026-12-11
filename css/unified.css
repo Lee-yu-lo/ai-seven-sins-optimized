@@ -307,8 +307,11 @@ html.js .revealed { opacity: 1 !important; transform: none !important; }
    我方一切再创作层全部让位：雨画布/字标/晕影/颗粒/文案层隐藏
    ============================================================ */
 #hero {
-  background: #57524B url("../assets/images/poster.jpg") center / contain no-repeat !important;
+  background: #3A362F url("../assets/images/poster.jpg") center / contain no-repeat !important;
+  background-blend-mode: normal;
   min-height: 100vh;
 }
 #hero .hero-content, #hero-canvas, .hero-vignette, .hero-grain,
 .hero-watermark, .hero-halo, .hero-seal-text, .sin-stack { display: none !important; }
+
+ }
