@@ -40,6 +40,19 @@
 }
 .sin-card:hover img, .symbol-card:hover img { filter: saturate(0.6) sepia(0.1); transition: filter 0.4s ease; }
 
+/* ── 全站胶片颗粒层（SE7EN 海报质感）：固定覆盖，不拦交互 ── */
+html::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+@media (prefers-reduced-motion: reduce) { html::after { display: none; } }
+
 /* ── 全局基调：虚空黑基底 + 骨白正文 ── */
 html { scrollbar-color: #3A322D #0C0708; }
 ::-webkit-scrollbar { width: 10px; }
