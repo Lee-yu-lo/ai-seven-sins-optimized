@@ -7,17 +7,17 @@
 
 :root {
   /* ── style.css 变量重映射：暗夜 → 雨纸 ── */
-  --bg: #97907F;             /* 雨纸灰（海报天空） */
-  --bg-light: #A39B8B;
-  --bg-mid: #8A8274;
+  --bg: #6F6961;             /* 雨纸灰（海报天空） */
+  --bg-light: #78726A;
+  --bg-mid: #615C54;
   --bg-deep: #6E675B;
   --text: #2B2721;           /* 铁胆墨 */
-  --text-faint: #5E574B;
+  --text-faint: #453F36;
   --wax: #2E2922;            /* 原烛白文字 → 炭墨 */
   --warm: #332D25;
   --tint: 43, 39, 33;        /* 叠加基色 → 墨 */
   --border: rgba(43, 39, 33, 0.24);
-  --ash: #5E574B;
+  --ash: #453F36;
   --bone: #D9D2C5;           /* 仅用于深色盒（页脚） */
   --blood: #8E3C33;          /* 海报楼梯砖红（唯一红） */
   --blood-bright: #A04036;
@@ -25,14 +25,14 @@
   --accent: #8E3C33;
   --gold: #6E5F45;           /* 哑墨金，仅罗马数字 */
   --pending: #8E3C33;
-  --violet-lit: #5E574B;
+  --violet-lit: #453F36;
   --crimson-lit: #8E3C33;
-  --text-dim: #4A443A;
+  --text-dim: #3A352D;
 
   /* ── 本层自有令牌（同步翻纸） ── */
-  --void: #97907F;
-  --panel: #A39B8B;
-  --lift: #AEA697;
+  --void: #6F6961;
+  --panel: #78726A;
+  --lift: #7E786F;
   --ember: #8E3C33;
   --vein: #5E241E;
   --crack: rgba(43, 39, 33, 0.30);
@@ -47,8 +47,16 @@
 }
 
 /* ── 全局：纸面 + 雨丝（海报的斜雨，极克制） ── */
-html { background: #97907F; scrollbar-color: #4A443A #A39B8B; }
+html { background: #6F6961; scrollbar-color: #3A352D #78726A; }
 body { position: relative; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1999;
+  pointer-events: none;
+  background: radial-gradient(ellipse 130% 95% at 50% 42%, transparent 50%, rgba(22, 20, 17, 0.42) 100%);
+}
 body::after {
   content: "";
   position: fixed;
@@ -57,13 +65,13 @@ body::after {
   pointer-events: none;
   background: repeating-linear-gradient(100deg,
     transparent 0 9px,
-    rgba(43, 39, 33, 0.045) 9px 10px,
+    rgba(210, 204, 192, 0.06) 9px 10px,
     transparent 10px 17px,
-    rgba(43, 39, 33, 0.03) 17px 18px);
+    rgba(210, 204, 192, 0.04) 17px 18px);
 }
 ::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: #A39B8B; }
-::-webkit-scrollbar-thumb { background: #4A443A; border-radius: 5px; border: 2px solid #A39B8B; }
+::-webkit-scrollbar-track { background: #78726A; }
+::-webkit-scrollbar-thumb { background: #3A352D; border-radius: 5px; border: 2px solid #78726A; }
 ::selection { background: #2B2721; color: #D9D2C5; }
 
 /* ── 装载页：纸 + 墨 ── */
@@ -74,22 +82,22 @@ body::after {
 #nav { background: rgba(151, 144, 127, 0.88) !important; border-bottom: 1px solid rgba(43,39,33,0.28) !important; box-shadow: none !important; }
 .nav-logo { color: #2B2721 !important; }
 .nav-logo .striked { color: #8E3C33 !important; }
-.nav-links a { color: #4A443A !important; }
+.nav-links a { color: #3A352D !important; }
 .nav-links a:hover { color: #2B2721 !important; }
-.nav-page-link { border-color: rgba(43,39,33,0.4) !important; color: #4A443A !important; }
+.nav-page-link { border-color: rgba(43,39,33,0.4) !important; color: #3A352D !important; }
 .nav-page-link:hover { color: #8E3C33 !important; border-color: #8E3C33 !important; }
-.nav-time { color: #5E574B !important; }
+.nav-time { color: #453F36 !important; }
 .nav-build { color: #56646B !important; }
 
 /* ── 首屏：雨纸天空 ── */
 #hero {
   background:
-    linear-gradient(180deg, #8F8878 0%, #97907F 40%, #8A8274 100%) !important;
+    linear-gradient(180deg, #655F58 0%, #6F6961 40%, #615C54 100%) !important;
 }
 .hero-vignette { background:
-  radial-gradient(ellipse at 50% 44%, transparent 46%, rgba(43, 39, 33, 0.34) 100%),
-  linear-gradient(to bottom, rgba(43,39,33,0.22), transparent 20%, transparent 78%, rgba(43,39,33,0.30)) !important; }
-.hero-grain { opacity: 0.09 !important; mix-blend-mode: multiply !important; }
+  radial-gradient(ellipse at 50% 44%, transparent 38%, rgba(24, 22, 19, 0.55) 100%),
+  linear-gradient(to bottom, rgba(24,22,19,0.30), transparent 22%, transparent 74%, rgba(24,22,19,0.42)) !important; }
+.hero-grain { opacity: 0.15 !important; mix-blend-mode: multiply !important; }
 .hero-watermark i { color: rgba(43, 39, 33, 0.07) !important; }
 .hero-watermark i::after { background: rgba(43, 39, 33, 0.18) !important; }
 .hero-halo { display: none !important; }
@@ -121,7 +129,7 @@ body::after {
   text-shadow: none !important;
 }
 .hero-script::after { content: "."; color: #8E3C33; font-style: normal; }
-.hero-eyebrow, .hero-identity, .hero-tag, .hero-rail-note, .hero-sins-label { color: #5E574B !important; }
+.hero-eyebrow, .hero-identity, .hero-tag, .hero-rail-note, .hero-sins-label { color: #453F36 !important; }
 /* 身份条：去黑底浮层，回归纸面墨字（海报无发光浮条） */
 .hero-identity {
   background: transparent !important;
@@ -129,59 +137,59 @@ body::after {
   border-color: rgba(43, 39, 33, 0.28) !important;
 }
 /* 红色用量收敛到海报级：红只出现在 XV 与激活态，其余一律墨色 */
-.hero-eyebrow { color: #4A443A !important; }
-.hero-title-en { color: #4A443A !important; opacity: 1 !important; }
+.hero-eyebrow { color: #3A352D !important; }
+.hero-title-en { color: #3A352D !important; opacity: 1 !important; }
 .hero-overview p, .hero-overview-close, .hero-overview-final { color: #3E382E !important; }
 .hero-overview-close { color: #2B2721 !important; font-weight: 600; }
 
 /* 苦路念珠轨：墨线墨珠，当前站砖红 */
-.hero-rail { color: #4A443A !important; }
+.hero-rail { color: #3A352D !important; }
 .hero-rail span { border-color: rgba(43,39,33,0.35) !important; }
 .hero-rail span.rail-active { color: #8E3C33 !important; border-color: #8E3C33 !important; text-shadow: none !important; }
 
 /* ── 区块：纸面交替，墨字 ── */
 .section-dark, #about, #research, #sins, #symbols, #exhibition, #process, #plan, #files, #manifesto {
-  background: #97907F !important;
+  background: #6F6961 !important;
   color: #2B2721;
 }
-#about, #exhibition, #plan, #press-kit { background: linear-gradient(180deg, #97907F 0%, #8F8878 100%) !important; }
-#research, #process, #files { background: linear-gradient(180deg, #928B7A 0%, #97907F 100%) !important; }
+#about, #exhibition, #plan, #press-kit { background: linear-gradient(180deg, #6F6961 0%, #655F58 100%) !important; }
+#research, #process, #files { background: linear-gradient(180deg, #928B7A 0%, #6F6961 100%) !important; }
 .section-label { color: #8E3C33 !important; border-top-color: rgba(43,39,33,0.4) !important; border-bottom-color: rgba(43,39,33,0.4) !important; }
 .section-title { color: #26221C !important; }
-.section-desc { color: #4A443A !important; }
+.section-desc { color: #3A352D !important; }
 .section-desc strong { color: #8E3C33 !important; }
 
 /* ── 宣言区：纸内页（略亮一档） ── */
 .zone-archive {
   --tint: 43, 39, 33;
   --shade: 151, 144, 127;
-  --pq-bg: #9E9687;
-  --pq-bg-alt: #A79F90;
+  --pq-bg: #756F67;
+  --pq-bg-alt: #7D766D;
   --pq-edge: #6E675B;
   --pq-ink: #2B2721;
-  --pq-ink-soft: #4A443A;
-  --pq-ink-faint: #5E574B;
+  --pq-ink-soft: #3A352D;
+  --pq-ink-faint: #453F36;
   --pq-rule: rgba(43, 39, 33, 0.18);
   --pq-rule-strong: rgba(43, 39, 33, 0.34);
   --pq-seal: #8E3C33;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14'%3E%3Cpath d='M0 7 Q 15 2 30 7 T 60 7 T 90 7 T 120 7' fill='none' stroke='%232b2721' stroke-opacity='.06' stroke-width='.9'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, #A39B8B 0%, #9E9687 55%, #97907F 100%) !important;
+    linear-gradient(180deg, #78726A 0%, #756F67 55%, #6F6961 100%) !important;
   color: var(--pq-ink);
 }
-.zone-archive > .section-inner { background: rgba(169, 161, 146, 0.55) !important; border-color: rgba(43,39,33,0.34) !important; }
+.zone-archive > .section-inner { background: rgba(125, 118, 109, 0.55) !important; border-color: rgba(43,39,33,0.34) !important; }
 .zone-archive .section-title, .zone-archive .manifesto-text p, .zone-archive .manifesto-summary,
 .zone-archive .about-statement-text p { color: #2B2721 !important; }
-.zone-archive .section-desc, .zone-archive .manifesto-highlight { color: #4A443A !important; }
+.zone-archive .section-desc, .zone-archive .manifesto-highlight { color: #3A352D !important; }
 .zone-archive .manifesto-question { color: #8E3C33 !important; }
 
 /* ── 七罪卡：纸面板 + 石墨版画图 ── */
-.sin-card { --sin-color: #8E3C33 !important; background: #A39B8B !important; border-color: rgba(43,39,33,0.28) !important; }
+.sin-card { --sin-color: #8E3C33 !important; background: #78726A !important; border-color: rgba(43,39,33,0.28) !important; }
 .sin-card:hover { border-color: #8E3C33 !important; box-shadow: 0 16px 34px -20px rgba(43,39,33,0.5) !important; }
 .sin-card-name { color: #26221C !important; }
-.sin-card-sub, .sin-card-quote { color: #4A443A !important; }
+.sin-card-sub, .sin-card-quote { color: #3A352D !important; }
 .sin-card-num { color: #8E3C33 !important; }
-.sin-card-overlay { background: linear-gradient(180deg, transparent 55%, rgba(163, 155, 139, 0.92) 100%) !important; }
+.sin-card-overlay { background: linear-gradient(180deg, transparent 55%, rgba(120, 114, 106, 0.92) 100%) !important; }
 .sin-card img, .symbol-card img, .symbol-mark img,
 .exhibition-media img, .press-kit img, .file-card img {
   filter: saturate(0.1) contrast(1.08) brightness(1.0) sepia(0.12);
@@ -189,39 +197,39 @@ body::after {
 .sin-card:hover img, .symbol-card:hover img { filter: saturate(0.3) contrast(1.05) sepia(0.06); transition: filter 0.4s ease; }
 .sm-sin, .symbol-card, .exhibition-spec-icon, .feasibility-icon { --sc: #8E3C33 !important; }
 .exhibition-spec-icon, .feasibility-icon { --c: #8E3C33 !important; }
-.symbol-card { background: #A39B8B !important; border-color: rgba(43,39,33,0.28) !important; }
+.symbol-card { background: #78726A !important; border-color: rgba(43,39,33,0.28) !important; }
 .symbol-num { color: #8E3C33 !important; }
-.file-card { background: #A39B8B !important; border-color: rgba(43,39,33,0.28) !important; }
-#sin-detail, .sin-detail-panel { background: #A39B8B !important; --sin-color: #8E3C33 !important; }
+.file-card { background: #78726A !important; border-color: rgba(43,39,33,0.28) !important; }
+#sin-detail, .sin-detail-panel { background: #78726A !important; --sin-color: #8E3C33 !important; }
 #sin-detail-num { color: #8E3C33 !important; text-shadow: none !important; }
 #sin-detail-name, .sin-detail-name { color: #26221C !important; }
 
 /* ── 语言切换：墨描边胶囊，激活砖红 ── */
 .about-lang-toggle { background: transparent !important; border: 1px solid rgba(43,39,33,0.4); border-radius: 999px; overflow: hidden; }
-.about-lang-btn { background: transparent !important; color: #4A443A !important; border: none !important; transition: background 0.3s ease, color 0.3s ease; }
+.about-lang-btn { background: transparent !important; color: #3A352D !important; border: none !important; transition: background 0.3s ease, color 0.3s ease; }
 .about-lang-btn:hover { color: #2B2721 !important; }
 .about-lang-btn.active { background: #8E3C33 !important; color: #E4DED2 !important; }
-.zone-archive .about-lang-btn { border: none !important; background: transparent !important; color: #4A443A !important; }
+.zone-archive .about-lang-btn { border: none !important; background: transparent !important; color: #3A352D !important; }
 .zone-archive .about-lang-btn.active { background: #8E3C33 !important; color: #E4DED2 !important; }
 
 /* ── 研究抽屉 / 折叠按钮：纸面板 ── */
 .rf-group-head {
-  background: rgba(163, 155, 139, 0.75) !important;
+  background: rgba(120, 114, 106, 0.75) !important;
   border-color: rgba(43,39,33,0.3) !important;
   border-left: 3px solid #8E3C33 !important;
 }
-.rf-group-head:hover { border-color: #8E3C33 !important; background: rgba(174, 166, 151, 0.85) !important; }
+.rf-group-head:hover { border-color: #8E3C33 !important; background: rgba(130, 124, 115, 0.85) !important; }
 .rf-group-head .rf-group-title { color: #2B2721; }
 .rf-group-head .rf-group-sub { color: #56646B; }
-.rf-group-head .rf-group-caret { color: #5E574B; }
+.rf-group-head .rf-group-caret { color: #453F36; }
 .rf-group-head.open .rf-group-caret { color: #8E3C33; }
 .files-collapse-btn, .hero-overview-toggle {
-  border-color: rgba(43,39,33,0.4) !important; color: #4A443A !important; background: transparent !important;
+  border-color: rgba(43,39,33,0.4) !important; color: #3A352D !important; background: transparent !important;
 }
 .files-collapse-btn:hover, .hero-overview-toggle:hover { color: #8E3C33 !important; border-color: #8E3C33 !important; }
 
 /* ── 苦路 HUD：纸卡墨字 ── */
-#station-hud { background: rgba(163, 155, 139, 0.9) !important; border-color: rgba(43,39,33,0.35) !important; color: #4A443A !important; }
+#station-hud { background: rgba(120, 114, 106, 0.9) !important; border-color: rgba(43,39,33,0.35) !important; color: #3A352D !important; }
 #station-hud .hud-num { color: #2B2721 !important; }
 #station-hud .hud-sep { color: rgba(43,39,33,0.4) !important; }
 #station-hud .hud-total { color: #6E5F45 !important; }
@@ -268,9 +276,25 @@ html.js .revealed { opacity: 1 !important; transform: none !important; }
 .research-bg-card, .research-question-card, .theory-card, .method-step,
 .plan-phase, .outcome-card, .survey-card, .refcase-card, .litreview-item,
 .innovation-card, .feasibility-card, .refs-category {
-  background: rgba(163, 155, 139, 0.6) !important;
+  background: rgba(120, 114, 106, 0.6) !important;
   border-color: rgba(43,39,33,0.26) !important;
   color: #3E382E;
 }
-.timeline-toggle-hint { color: #5E574B !important; }
+.timeline-toggle-hint { color: #453F36 !important; }
 .hero-title-en { color: #7E362D !important; opacity: 1 !important; }
+
+/* ── 海报构图：七宗罪名上下夹住字标（GLUTTONY…SLOTH / LUST…WRATH） ── */
+.sin-stack {
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.46em;
+  text-indent: 0.46em;
+  color: #26221C;
+  line-height: 2.15;
+  text-align: center;
+  margin: 0 auto;
+}
+
+/* ── 导航防换行 ── */
+#nav a[data-nav], .nav-links a, .nav-logo, .nav-time, .nav-build, .nav-page-link { white-space: nowrap; }

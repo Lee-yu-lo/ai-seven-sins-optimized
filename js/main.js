@@ -100,9 +100,9 @@ function resetDrop(d, initial) {
   d.y = initial ? Math.random() * hh : -30 - Math.random() * 120;
   d.len = 14 + Math.random() * 30;
   d.speed = 7 + Math.random() * 8;
-  d.opacity = 0.05 + Math.random() * 0.11;
+  d.opacity = 0.10 + Math.random() * 0.22;
 }
-for (let i = 0; i < 110; i++) { const d = {}; resetDrop(d, true); raindrops.push(d); }
+for (let i = 0; i < 140; i++) { const d = {}; resetDrop(d, true); raindrops.push(d); }
 
 /* 离开视口即停绘 */
 let heroVisible = true;
@@ -116,7 +116,7 @@ function drawRain() {
   if (!heroVisible) return;
   hctx.clearRect(0, 0, hw, hh);
   hctx.lineWidth = 1;
-  hctx.strokeStyle = '#2B2721';
+  hctx.strokeStyle = 'rgba(219, 213, 201, 0.9)';
   raindrops.forEach(d => {
     d.y += d.speed;
     d.x -= d.speed * 0.22;
