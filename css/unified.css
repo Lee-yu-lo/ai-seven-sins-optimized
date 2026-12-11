@@ -57,6 +57,52 @@ html { scrollbar-color: #3A322D #0C0708; }
 .hero-title-en { font-family: var(--display-en); letter-spacing: 0.14em; }
 
 /* ============================================================
+   宣言区 ZONE-ARCHIVE：羊皮纸 → 虚空档案（暗黑统一）
+   基础样式该区为米黄纸底 + 铁胆墨（原被皮肤层覆盖，现重定义为暗色面板）
+   ============================================================ */
+.zone-archive {
+  --tint: 236, 229, 214;
+  --shade: 12, 7, 8;
+  --pq-bg: #0C0708;
+  --pq-bg-alt: #120A0B;
+  --pq-edge: #3A322D;
+  --pq-ink: #D6CEC1;
+  --pq-ink-soft: #8A8378;
+  --pq-ink-faint: #6B645A;
+  --pq-rule: rgba(214, 206, 193, 0.10);
+  --pq-rule-strong: rgba(214, 206, 193, 0.22);
+  --pq-seal: #C04434;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14'%3E%3Cpath d='M0 7 Q 15 2 30 7 T 60 7 T 90 7 T 120 7' fill='none' stroke='%23d6cec1' stroke-opacity='.05' stroke-width='.9'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #120A0B 0%, #0C0708 55%, #050303 100%);
+  color: var(--pq-ink);
+}
+.zone-archive > .section-inner {
+  background: rgba(18, 10, 11, 0.55);
+}
+.zone-archive .section-label { color: var(--pq-seal); border-top-color: rgba(192, 68, 52, 0.35); border-bottom-color: rgba(192, 68, 52, 0.35); }
+.zone-archive .section-title { color: var(--bone); }
+.zone-archive .section-desc { color: var(--pq-ink-soft); }
+.zone-archive .section-desc strong { color: var(--pq-seal); }
+.zone-archive .manifesto-summary { color: var(--pq-ink); }
+.zone-archive .about-statement-text p { color: var(--pq-ink); }
+.zone-archive .manifesto-text p { color: var(--pq-ink); }
+.zone-archive .manifesto-text p:first-child::first-letter { color: var(--pq-seal); }
+.zone-archive .manifesto-highlight { color: var(--pq-ink-soft) !important; border-left-color: var(--pq-seal) !important; }
+.zone-archive .manifesto-question { color: var(--pq-seal) !important; text-shadow: none; }
+/* 该区语言切换键与全站统一形态一致 */
+.zone-archive .about-lang-btn {
+  border-color: var(--crack) !important;
+  background: transparent !important;
+  color: var(--ash) !important;
+}
+.zone-archive .about-lang-btn.active {
+  background: var(--blood) !important;
+  color: var(--bone) !important;
+}
+.zone-archive .about-lang-btn.active:hover { color: #F6F1E4 !important; }
+
+/* ============================================================
    语言切换统一组件（第六章：两套残留 → 一种形态）
    未激活 = 骨白描边胶囊 + 灰烬文字；激活 = 血红填充 + 骨白文字
    ============================================================ */
