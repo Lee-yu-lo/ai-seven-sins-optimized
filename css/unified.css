@@ -677,3 +677,29 @@ html {
   .sin-badge { width: 100%; }
   .sin-badge-app iframe { height: 500px; }
 }
+
+/* ============================================================
+   TOTEM v1212q — 图腾线稿系统
+   默认：银灰线稿 + 极微弱本罪色倾向（融进暗底）；
+   hover：恢复本罪 accent 暗色高亮 + 极轻辉光。全程 2px 非缩放等线。
+   ============================================================ */
+.sin-badge-mark svg, .symbol-mark svg, .hero-sin-preview svg {
+  stroke-width: 2;
+}
+.sin-badge-mark svg *, .symbol-mark svg *, .hero-sin-preview svg * {
+  vector-effect: non-scaling-stroke;
+}
+.sin-badge-mark svg, .symbol-mark svg {
+  stroke: color-mix(in srgb, var(--sc) 24%, #a8a196);
+  transition: stroke 0.3s ease, filter 0.3s ease;
+}
+.hero-sin-preview svg {
+  stroke: color-mix(in srgb, var(--sc) 30%, #a8a196);
+  transition: stroke 0.3s ease;
+}
+.sin-badge:hover .sin-badge-mark svg,
+.symbol-card:hover .symbol-mark svg {
+  stroke: var(--sc);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sc) 50%, transparent));
+}
+.hero-sin-preview a:hover svg { stroke: var(--sc); }
