@@ -402,3 +402,180 @@ h1, h2, h3, h4, .section-title, .sin-card-name, .symbol-name { font-family: var(
 .section-inner > p, .manifesto-text p, .about-statement-text p, .section-desc {
   max-width: min(68ch, 700px) !important;
 }
+
+/* ============================================================
+   PRECISION v1212m — 执行精度校准
+   1) 七罪符号图鉴 = 徽章墙（首屏宣言后、长文前），档案收进 details
+   2) 近黑三级深度：#0a0c14 → #10121c → #161924，不用纯黑
+   3) 七罪各绑唯一 accent（降明度提饱和），一段落不混七色
+   4) 正文 #c8ccd4 冷灰白；中文黑体 PingFang/思源黑体，英文 Inter
+   5) 表格线 7% 白，hover 12%；hover 只动边框，不动缩放
+   ============================================================ */
+
+:root {
+  /* ── 近黑三级 ── */
+  --ink-3: #0a0c14;   /* 最深：页底 / 页脚 / 遮罩 */
+  --ink-2: #10121c;   /* 中层：卡片 / 面板 */
+  --ink-1: #161924;   /* 浅层：抽屉头 / HUD / 导航 */
+
+  /* ── 冷灰文字（暗底可读，不用纯白） ── */
+  --wax: #e6e9ef;
+  --text: #c8ccd4;
+  --text-dim: #9aa2ad;
+  --text-faint: #6e7683;
+  --tint: 200, 204, 212;
+
+  /* ── 七罪唯一 accent（降明度提饱和，单点绑定） ── */
+  --sin-1: #2f5fae;  /* 傲慢 Pride · 深钴蓝 */
+  --sin-2: #2e7d46;  /* 嫉妒 Envy · 深毒绿 */
+  --sin-3: #b01f1f;  /* 愤怒 Wrath · 深血红 */
+  --sin-4: #55628c;  /* 懒惰 Sloth · 灰蓝 */
+  --sin-5: #9c7a16;  /* 贪婪 Greed · 暗金 */
+  --sin-6: #b34f16;  /* 食欲 Gluttony · 焦橙 */
+  --sin-7: #a12765;  /* 色欲 Lust · 深玫红 */
+
+  /* ── 字体：中文黑体 / 英文 Inter，告别暗底细衬线 ── */
+  --serif: 'Inter', -apple-system, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --script: 'Inter', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --mono: 'Cinzel', 'Inter', sans-serif;
+  --display-en: 'Cinzel', 'Inter', sans-serif;
+
+  /* ── 面板深度重映射 ── */
+  --bg: #0a0c14;
+  --panel: rgba(16, 18, 28, 0.92);
+  --lift: rgba(22, 25, 36, 0.92);
+  --border: rgba(255, 255, 255, 0.07);
+}
+
+/* ── 海报 → 深底的过渡：海报区薄纱冷化，向下融入 #0a0c14 ── */
+html {
+  background:
+    linear-gradient(180deg,
+      rgba(11, 13, 20, 0.42) 0px,
+      rgba(11, 13, 20, 0.42) 1500px,
+      rgba(10, 12, 20, 0.92) 2080px,
+      #0a0c14 2170px),
+    #0a0c14 url("../assets/images/poster.jpg") center top / 100% auto no-repeat scroll !important;
+}
+#loader { background: #0a0c14 !important; }
+#nav { background: rgba(13, 15, 23, 0.88) !important; border-bottom-color: rgba(255,255,255,0.08) !important; }
+#footer, footer { background: #0a0c14f5 !important; border-top: 1px solid rgba(255,255,255,0.08) !important; }
+
+/* ── 长文 section 卡片化：论述/证据/案例 各自成块 ── */
+#research > .section-inner, #exhibition > .section-inner, #process > .section-inner,
+#plan > .section-inner, #files > .section-inner, #press-kit > .section-inner {
+  background: rgba(16, 18, 28, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  outline: none !important;
+  border-radius: 4px;
+  padding: clamp(28px, 4.5vw, 64px) !important;
+}
+.zone-archive > .section-inner { background: rgba(16, 18, 28, 0.86) !important; border-color: rgba(255,255,255,0.08) !important; outline: none !important; border-radius: 4px; }
+#manifesto { padding-bottom: 10vh !important; }
+#symbols { padding-top: 10vh !important; }
+
+/* ── 标题字重适配黑体 ── */
+.section-title { font-weight: 700 !important; letter-spacing: 0.01em; }
+.hero-title-line { font-weight: 700 !important; }
+
+/* ── 表格：7% 线，hover 12% ── */
+.symbol-map-table th, .symbol-map-table td, table th, table td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  background: transparent !important;
+}
+.symbol-map-table tr:hover td, table tr:hover td { background: rgba(255, 255, 255, 0.05) !important; }
+.symbol-map-table tr:hover td { border-bottom-color: rgba(255,255,255,0.12) !important; }
+
+/* ── 七罪徽章墙：一眼一套系统 ── */
+.sin-badge-wall {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 14px;
+  margin: clamp(28px, 4vw, 56px) 0 clamp(24px, 3vw, 40px);
+}
+.sin-badge {
+  background: var(--ink-2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 2px solid var(--sc, rgba(255,255,255,0.2));
+  border-radius: 4px;
+  padding: 22px 12px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transition: border-color 0.25s ease;
+}
+.sin-badge:hover { border-color: var(--sc); border-top-color: var(--sc); }
+.sin-badge-mark {
+  width: 84px; height: 84px;
+  display: flex; align-items: center; justify-content: center;
+}
+.sin-badge-mark svg { width: 100%; height: 100%; }
+.sin-badge-label {
+  display: flex; align-items: baseline; gap: 6px;
+  font-size: 12.5px; letter-spacing: 0.06em;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.sin-badge-label b { color: var(--text); font-weight: 600; }
+.sin-badge-label .sin-badge-dot { color: var(--sc); }
+@media (max-width: 1180px) { .sin-badge-wall { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 640px)  { .sin-badge-wall { grid-template-columns: repeat(2, 1fr); } }
+
+/* ── 符号档案 details：学术细节收展 ── */
+.symbol-archive { margin-top: 8px; border: 1px solid rgba(255,255,255,0.07); border-radius: 4px; background: rgba(16,18,28,0.86); }
+.symbol-archive > summary {
+  cursor: pointer;
+  padding: 18px 24px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  list-style: none;
+  transition: color 0.25s ease;
+}
+.symbol-archive > summary::-webkit-details-marker { display: none; }
+.symbol-archive > summary::after { content: " ▾"; color: var(--ember); }
+.symbol-archive[open] > summary::after { content: " ▴"; }
+.symbol-archive > summary:hover { color: var(--text); }
+.symbol-archive > .symbol-method,
+.symbol-archive > .symbol-map-wrap,
+.symbol-archive > .symbol-grid { margin: 0 24px 28px; }
+
+/* ── 符号卡 / 七罪卡：近黑面板 + 唯一 accent ── */
+.symbol-card, .sin-card, .file-card, .theory-card, .method-step,
+.outcome-card, .innovation-card, .feasibility-card, .survey-card,
+.refcase-card, .litreview-item, .plan-phase, .refs-category, .exhibition-spec-card {
+  background: var(--ink-2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+.symbol-card:hover, .sin-card:hover {
+  transform: none !important;
+  border-color: var(--sc, rgba(255,255,255,0.18)) !important;
+}
+.sin-card { --sin-color: var(--sc) !important; }
+.sm-sin, .symbol-card, .exhibition-spec-icon, .feasibility-icon { --sc: var(--sc) !important; }
+#sin-detail, .sin-detail-panel { background: rgba(10, 12, 20, 0.96) !important; --sin-color: var(--sc, var(--ember)) !important; }
+#sin-detail-num { color: var(--sin-color, var(--ember)) !important; }
+.rf-group-head { background: var(--ink-1) !important; border-left: 2px solid var(--ember) !important; }
+#station-hud { background: rgba(22, 25, 36, 0.9) !important; }
+.sin-card-overlay { background: linear-gradient(180deg, rgba(10,12,20,0) 40%, rgba(10,12,20,0.92) 100%) !important; }
+
+/* ── SVG 符号随 accent 一致着色（徽章墙内） ── */
+.sin-badge-mark svg { stroke: var(--sc); }
+.sin-badge-mark svg path, .sin-badge-mark svg circle, .sin-badge-mark svg line { vector-effect: non-scaling-stroke; }
+
+/* ── v1212m 补丁：首屏叠层去框线 + 可读性暗部 ── */
+#hero .hero-content {
+  background: linear-gradient(90deg, rgba(10, 12, 20, 0.55) 0%, rgba(10, 12, 20, 0.3) 62%, rgba(10, 12, 20, 0) 100%) !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  padding: 40px 48px 44px 0 !important;
+}
+#hero .hero-eyebrow { color: #d97a5c !important; letter-spacing: 0.3em !important; }
+#hero .hero-content::before, #hero .hero-content::after { display: none !important; }
+#hero .hero-eyebrow::before, #hero .hero-eyebrow::after,
+#hero .hero-title::before, #hero .hero-title::after { display: none !important; }
+#hero .hero-eyebrow { border: none !important; padding: 0 !important; }
