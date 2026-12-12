@@ -414,16 +414,16 @@ h1, h2, h3, h4, .section-title, .sin-card-name, .symbol-name { font-family: var(
 
 :root {
   /* ── 近黑三级 ── */
-  --ink-3: #0a0c14;   /* 最深：页底 / 页脚 / 遮罩 */
-  --ink-2: #10121c;   /* 中层：卡片 / 面板 */
-  --ink-1: #161924;   /* 浅层：抽屉头 / HUD / 导航 */
+  --ink-3: #0f0c09;   /* 最深：页底 / 页脚 / 遮罩 */
+  --ink-2: #16120d;   /* 中层：卡片 / 面板 */
+  --ink-1: #1c1812;   /* 浅层：抽屉头 / HUD / 导航 */
 
   /* ── 冷灰文字（暗底可读，不用纯白） ── */
-  --wax: #e6e9ef;
-  --text: #c8ccd4;
-  --text-dim: #9aa2ad;
-  --text-faint: #6e7683;
-  --tint: 200, 204, 212;
+  --wax: #eae4d8;
+  --text: #ccc6bb;
+  --text-dim: #a39c90;
+  --text-faint: #787265;
+  --tint: 204, 198, 187;
 
   /* ── 七罪唯一 accent（降明度提饱和，单点绑定） ── */
   --sin-1: #2f5fae;  /* 傲慢 Pride · 深钴蓝 */
@@ -441,9 +441,9 @@ h1, h2, h3, h4, .section-title, .sin-card-name, .symbol-name { font-family: var(
   --display-en: 'Cinzel', 'Inter', sans-serif;
 
   /* ── 面板深度重映射 ── */
-  --bg: #0a0c14;
-  --panel: rgba(16, 18, 28, 0.92);
-  --lift: rgba(22, 25, 36, 0.92);
+  --bg: #0f0c09;
+  --panel: rgba(22, 18, 13, 0.92);
+  --lift: rgba(28, 24, 18, 0.92);
   --border: rgba(255, 255, 255, 0.07);
 }
 
@@ -451,26 +451,26 @@ h1, h2, h3, h4, .section-title, .sin-card-name, .symbol-name { font-family: var(
 html {
   background:
     linear-gradient(180deg,
-      rgba(11, 13, 20, 0.42) 0px,
-      rgba(11, 13, 20, 0.42) 1500px,
-      rgba(10, 12, 20, 0.92) 2080px,
-      #0a0c14 2170px),
-    #0a0c14 url("../assets/images/poster.jpg") center top / 100% auto no-repeat scroll !important;
+      rgba(16, 13, 10, 0.42) 0px,
+      rgba(16, 13, 10, 0.42) 1500px,
+      rgba(15, 12, 9, 0.92) 2080px,
+      #0f0c09 2170px),
+    #0f0c09 url("../assets/images/poster.jpg") center top / 100% auto no-repeat scroll !important;
 }
-#loader { background: #0a0c14 !important; }
-#nav { background: rgba(13, 15, 23, 0.88) !important; border-bottom-color: rgba(255,255,255,0.08) !important; }
-#footer, footer { background: #0a0c14f5 !important; border-top: 1px solid rgba(255,255,255,0.08) !important; }
+#loader { background: #0f0c09 !important; }
+#nav { background: rgba(21, 18, 14, 0.88) !important; border-bottom-color: rgba(255,255,255,0.08) !important; }
+#footer, footer { background: #0f0c09f5 !important; border-top: 1px solid rgba(255,255,255,0.08) !important; }
 
 /* ── 长文 section 卡片化：论述/证据/案例 各自成块 ── */
 #research > .section-inner, #exhibition > .section-inner, #process > .section-inner,
 #plan > .section-inner, #files > .section-inner, #press-kit > .section-inner {
-  background: rgba(16, 18, 28, 0.86) !important;
+  background: rgba(22, 18, 13, 0.86) !important;
   border: 1px solid rgba(255, 255, 255, 0.07) !important;
   outline: none !important;
   border-radius: 4px;
   padding: clamp(28px, 4.5vw, 64px) !important;
 }
-.zone-archive > .section-inner { background: rgba(16, 18, 28, 0.86) !important; border-color: rgba(255,255,255,0.08) !important; outline: none !important; border-radius: 4px; }
+.zone-archive > .section-inner { background: rgba(22, 18, 13, 0.86) !important; border-color: rgba(255,255,255,0.08) !important; outline: none !important; border-radius: 4px; }
 #manifesto { padding-bottom: 10vh !important; }
 #symbols { padding-top: 10vh !important; }
 
@@ -555,10 +555,10 @@ html {
 }
 .sin-card { --sin-color: var(--sc) !important; }
 .sm-sin, .symbol-card, .exhibition-spec-icon, .feasibility-icon { --sc: var(--sc) !important; }
-#sin-detail, .sin-detail-panel { background: rgba(10, 12, 20, 0.96) !important; --sin-color: var(--sc, var(--ember)) !important; }
+#sin-detail, .sin-detail-panel { background: rgba(15, 12, 9, 0.96) !important; --sin-color: var(--sc, var(--ember)) !important; }
 #sin-detail-num { color: var(--sin-color, var(--ember)) !important; }
 .rf-group-head { background: var(--ink-1) !important; border-left: 2px solid var(--ember) !important; }
-#station-hud { background: rgba(22, 25, 36, 0.9) !important; }
+#station-hud { background: rgba(28, 24, 18, 0.9) !important; }
 .sin-card-overlay { background: linear-gradient(180deg, rgba(10,12,20,0) 40%, rgba(10,12,20,0.92) 100%) !important; }
 
 /* ── SVG 符号随 accent 一致着色（徽章墙内） ── */
@@ -567,7 +567,7 @@ html {
 
 /* ── v1212m 补丁：首屏叠层去框线 + 可读性暗部 ── */
 #hero .hero-content {
-  background: linear-gradient(90deg, rgba(10, 12, 20, 0.55) 0%, rgba(10, 12, 20, 0.3) 62%, rgba(10, 12, 20, 0) 100%) !important;
+  background: linear-gradient(90deg, rgba(15, 12, 9, 0.55) 0%, rgba(15, 12, 9, 0.3) 62%, rgba(15, 12, 9, 0) 100%) !important;
   border: none !important;
   box-shadow: none !important;
   outline: none !important;
@@ -627,7 +627,7 @@ html {
 
 /* ── 作品信息区卡片化 ── */
 #about > .section-inner {
-  background: rgba(16, 18, 28, 0.86) !important;
+  background: rgba(22, 18, 13, 0.86) !important;
   border: 1px solid rgba(255, 255, 255, 0.07) !important;
   border-radius: 4px;
   padding: clamp(28px, 4.5vw, 64px) !important;
