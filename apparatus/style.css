@@ -145,3 +145,11 @@ body.embed .card{padding:12px 14px}
 body.embed .card-paradigm{display:none}
 body.embed .navrow{display:none}
 body.embed .log{min-height:36px;max-height:88px;margin-top:8px;padding-top:8px}
+
+/* ── 仪式层 v3：延迟觉察 / 影子 / 沉降光 / 抽取粒子 / 环境吸光 ── */
+.aware{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,rgba(5,4,3,.55),rgba(5,4,3,.92));pointer-events:none;z-index:6;transition:opacity .12s linear}
+.shadowfig{position:absolute;left:50%;bottom:4%;width:90px;height:170px;transform-origin:bottom center;background:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,.35));border-radius:45px 45px 8px 8px;pointer-events:none;z-index:5}
+.sinklight{position:absolute;left:10%;right:10%;height:34vh;pointer-events:none;z-index:5;opacity:0;transition:bottom 1.2s ease,filter 1.2s ease,opacity 1s ease}
+.sneak{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,120,.95),rgba(192,138,46,0) 70%);pointer-events:none;z-index:7;animation:snk 1.4s ease-out forwards}
+@keyframes snk{0%{transform:scale(.4);opacity:1}60%{transform:scale(1.5) translateY(-38px);opacity:.85}100%{transform:scale(2.1) translateY(-90px);opacity:0}}
+.envdim{position:absolute;inset:0;background:#050403;pointer-events:none;z-index:5;opacity:0;transition:opacity .8s ease}

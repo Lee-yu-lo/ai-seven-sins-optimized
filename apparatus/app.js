@@ -50,12 +50,30 @@ const S = {
   /* 05 贪婪 */ coin: 100, bought: 0, prices: [18, 24, 32, 40, 55],
   /* 06 食欲 */ full: 0, swallows: 0, hits: 0, beats: 0, overflow: false,
   /* 07 色欲 */ clarity: 0, desire: 0, restrain: 0, minDist: 9, restrainWin: false,
-  /* 通用 */ micOn: false, vol: 0
+  /* 通用 */ micOn: false, vol: 0,
+  /* 仪式层 v3 */ dev: 0, envySide: 0, holdT: 0, compress: 0, ember: 0,
+  slothIdle: 0, slothIdleMax: 0, envLight: 1, maxDwell: 0, retreats: 0, retreatLock: 0
 };
 const R = {};
 let cur = 0, lastT = performance.now(), micData = null, micStream = null;
 let subjectId = '0000';
 let timers = [], bound = [];
+
+/* ── 仪式层 v3：延迟觉察 + 呼吸（所有站共用）──
+   装置隔约 0.7s 才"察觉"有人；察觉前整台覆一层近黑纱——反馈是渐显的，不是即时的 */
+const Ritual = {
+  aw: 0,
+  frame(now, dt, ctx, engaged) {
+    if (!ctx._aware) {
+      ctx._aware = document.createElement('div');
+      ctx._aware.className = 'aware';
+      ctx.stage.appendChild(ctx._aware);
+    }
+    this.aw += ((engaged ? 1 : 0) - this.aw) * (1 - Math.exp(-dt / 0.7));
+    const breath = .035 * Math.sin(now / 2400);
+    ctx._aware.style.opacity = Math.max(0, (1 - this.aw) * .8 - breath).toFixed(3);
+  }
+};
 
 /* 事件登记，切站统一解绑 */
 function on(el, ev, fn, opt) { el.addEventListener(ev, fn, opt); bound.push([el, ev, fn, opt]); }
@@ -72,7 +90,7 @@ const SINS = [
     img: 'assets/01_pride.jpg', paradigm: 'ALGORITHMIC OVERTRUST', baseline: 63, mlabel: '算法盲从',
     meaning: '路西法因"自比至高"而坠落，光环自此破碎——傲慢的本质不是强大，而是"我即标准"。',
     gesture: '仰　视', sensors: ['姿态识别 · 视线仰角', '电容触摸'],
-    gdesc: '傲慢不要求你靠近，它要求你<strong>仰视</strong>。鼠标越靠画面底部＝仰角越大；一旦平视或俯视，光环立刻熄灭。光环还会持续衰减——崇拜必须维持，不能一劳永逸。',
+    gdesc: '傲慢不要求你动作，它要求你<strong>站着别走</strong>。你在它面前每停留四拍，冷白的光就从底部向上收紧一阶——每一阶都伴随一次极短的暗场和一声低频嗡鸣。停得越久，影子被拉得越长，光越刺眼。而只要你转身离开，它立刻熄灭。',
     fx: {
       svg: () => {
         let g = '<defs><filter id="fP" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>';
@@ -84,35 +102,42 @@ const SINS = [
         return g;
       },
       update(ctx) {
+        /* 傲慢 · 站立停留：光阶从底部向上阶梯收紧（非平滑），每阶一次极短暗场 + 低频嗡鸣；影子被拉长 */
+        if (S.present) S.dwell += 1 / 60; else S.dwell = Math.max(0, S.dwell - 1);
+        S.maxDwell = Math.max(S.maxDwell || 0, S.dwell);
+        const step = Math.min(5, Math.floor(S.dwell / 4));
+        if (step !== (ctx.step ?? -1)) {
+          ctx.step = step;
+          if (step > 0) {
+            ctx.flash.style.background = 'rgba(0,0,0,.92)';
+            ctx.flash.style.transition = 'none'; ctx.flash.style.opacity = 1;
+            requestAnimationFrame(() => { ctx.flash.style.transition = 'opacity .4s'; ctx.flash.style.opacity = 0; });
+            A.tone(38 + step * 7, 1.5, 'sine', .09);
+            ctx.log(['光尚未留意你', '光开始打量你', '影子在你脚下生长', '光阶收紧 — 它确认了你的仰望', '你几乎站成了纪念碑', '光只照得下你'][step]);
+          }
+        }
+        const lit = step * (7 / 5) * (S.present ? 1 : .15);
+        S.halo = lit;
         const arcs = ctx.q('.arc', true), code = ctx.q('.code');
-        const worshipping = S.present && S.gaze > .52;
-        const target = worshipping ? Math.round(map(S.gaze, .52, 1, 0, 7)) : 0;
-        ctx.lit = lerp(ctx.lit ?? 0, target, target > (ctx.lit ?? 0) ? .022 : .14);   // 升得慢，塌得快
-        const lit = ctx.lit; S.halo = lit;
-        if (worshipping) { S.gazeHold += 1 / 60; S.bestHold = Math.max(S.bestHold, S.gazeHold); } else S.gazeHold = 0;
-        const down = S.present && S.gaze < .34;
-        if (down) S.lookedDown = true;
         arcs.forEach((a, i) => {
           const on = i < lit;
-          const v = on ? .5 + .5 * Math.sin(performance.now() / 380 + i * .9) : 0;
-          a.setAttribute('opacity', v.toFixed(2));
-          a.setAttribute('stroke', down && i < 3 ? '#ff3b30' : '#dbe9ff');
+          a.setAttribute('opacity', on ? (.5 + .5 * Math.sin(performance.now() / 380 + i * .9)).toFixed(2) : 0);
+          a.setAttribute('stroke', '#dbe9ff');
         });
-        code.setAttribute('opacity', down ? (.3 + .35 * Math.abs(Math.sin(performance.now() / 110))) : 0);
+        code.setAttribute('opacity', 0);
+        if (!ctx._shadow) { ctx._shadow = document.createElement('div'); ctx._shadow.className = 'shadowfig'; ctx.stage.appendChild(ctx._shadow); }
+        const stretch = 1 + Math.pow(Math.min(S.dwell, 30) / 10, 1.6);
+        ctx._shadow.style.transform = 'translateX(-50%) scaleY(' + stretch.toFixed(2) + ')';
+        ctx._shadow.style.opacity = (0.22 + 0.09 * step).toFixed(2);
         ctx.base.style.filter = `brightness(${(.42 + .6 * (lit / 7)).toFixed(2)}) saturate(${(.85 + .55 * (lit / 7)).toFixed(2)})`;
         ctx.glow.style.opacity = ((lit / 7) * .9).toFixed(2);
         ctx.glow.style.background = 'radial-gradient(46% 26% at 50% 21%, rgba(120,180,255,.85), transparent 70%)';
-        if (down && !ctx.dprev) { ctx.log('⚠ 你在俯视它 — 光环熄灭，王座代码告警'); A.tone(180, .25, 'square', .06); }
-        ctx.dprev = down;
-        if (lit > 6.9 && !ctx.full) { ctx.full = true; ctx.log('七段光环全部点亮 — 它接受了你的仰视'); A.tone(880, .5, 'sine', .07); }
-        if (lit < 6.5) ctx.full = false;
       }
     },
     hud: () => [
-      ['视线仰角', (S.gaze * 45).toFixed(0) + '°', S.gaze],
-      ['光环段数', (S.halo ?? 0).toFixed(1) + ' / 7', (S.halo ?? 0) / 7],
-      ['仰视维持', S.gazeHold.toFixed(1) + 's', clamp(S.gazeHold / 12, 0, 1)],
-      ['最长维持', S.bestHold.toFixed(1) + 's']
+      ['光的姿态', ['尚未留意你', '开始打量你', '影子在生长', '确认你的仰望', '你几乎成为纪念碑', '光只照得下你'][Math.min(5, Math.floor(S.dwell / 4))], Math.min(5, Math.floor(S.dwell / 4)) / 5],
+      ['影子', S.dwell > 6 ? '正被拉长' : '贴在脚下'],
+      ['驻留', S.dwell > 3 ? Math.round(S.dwell) + ' 拍' : '刚站定']
     ],
     ui: () => `
       <p class="q">终端显示一道判断题（AI 自信度 92%）：“《蒙娜丽莎》现藏于卢浮宫——不对，是普拉多博物馆。”</p>
@@ -138,7 +163,7 @@ const SINS = [
     img: 'assets/02_envy.jpg', paradigm: 'SOCIAL COMPARISON', baseline: 71, mlabel: '偷看次数',
     meaning: '缠绕之蛇——嫉妒亦是一种缠人的情绪；长发化为蛇形，目光却无法离开镜中的他人，是"以他者为尺"的自我消耗。',
     gesture: '偷　看', sensors: ['单向镜屏', '电容触摸（镜沿）'],
-    gdesc: '嫉妒不是站在那里就发生的——它要你<strong>主动伸手去揭</strong>别人的分数。每偷看一次，镜中的你就扭曲一分，而且<strong>不可撤销</strong>，看到最后你的自评分会被它拖着走。',
+    gdesc: '嫉妒是<strong>侧着头</strong>发生的——正面看它，没有光；把指针移向画面两侧、偏斜过半，<strong>0.8 秒后</strong>折角处才渗出墨绿的锐光，偏得越狠，光越亮。而点击镜面偷看别人的分数是<strong>不可逆</strong>的：每看一次，镜中的你就扭曲一分。',
     fx: {
       svg: () => {
         let g = '<defs><filter id="fE" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>' +
@@ -153,26 +178,36 @@ const SINS = [
         return g;
       },
       update(ctx) {
-        const d = clamp(S.distort / 8, 0, 1);          // 只增不减
+        /* 嫉妒 · 正面无光；侧窥（指针偏离中心过半）延迟 0.8s 后，折角处渗出墨绿锐光；偏斜越大越亮 */
+        const dev = S.dev || 0;
+        const peeking = S.present && Math.abs(dev) > .55;
+        if (peeking && !ctx._peekAt) ctx._peekAt = performance.now() + 800;
+        if (!peeking) ctx._peekAt = null;
+        const dripT = (peeking && performance.now() > ctx._peekAt)
+          ? clamp((performance.now() - ctx._peekAt) / 1400, 0, 1) : 0;
+        ctx._drip = lerp(ctx._drip || 0, dripT, dripT > (ctx._drip || 0) ? .07 : .25);
+        if (peeking) S.envySide = (S.envySide || 0) + 1 / 60;
+        const d = clamp(S.distort / 8, 0, 1);
+        const light = Math.max(ctx._drip * Math.min(Math.abs(dev), 1), d * .45);
         const mirror = ctx.q('.mirror'), ring = ctx.q('.mring');
         const shards = ctx.q('.shard', true), snakes = ctx.q('.snake', true);
-        mirror.setAttribute('opacity', (S.present ? .22 + .55 * d : 0).toFixed(2));
-        ring.setAttribute('opacity', (S.present ? .28 + .45 * d : 0).toFixed(2));
-        shards.forEach((s, i) => s.setAttribute('opacity', (S.present && d > i * .16 ? .3 + .55 * d : 0).toFixed(2)));
-        snakes.forEach((s, i) => s.setAttribute('opacity', (S.present ? .18 + .72 * d * (.5 + .5 * Math.sin(performance.now() / 480 + i * .8)) : 0).toFixed(2)));
+        mirror.setAttribute('opacity', (S.present ? .1 + .5 * Math.max(d, ctx._drip * .8) : 0).toFixed(2));
+        ring.setAttribute('opacity', (S.present ? .16 + .45 * Math.max(d, light) : 0).toFixed(2));
+        shards.forEach((sh, i) => sh.setAttribute('opacity', (S.present && light > i * .16 ? .25 + .6 * light : 0).toFixed(2)));
+        snakes.forEach((sn, i) => sn.setAttribute('opacity', (S.present ? (.1 + .65 * light) * (.5 + .5 * Math.sin(performance.now() / 480 + i * .8)) : 0).toFixed(2)));
         ctx.base.style.filter = S.present
-          ? `brightness(${(.5 + .45 * d).toFixed(2)}) hue-rotate(${(d * 40).toFixed(0)}deg) blur(${(d * 2.6).toFixed(2)}px) saturate(${(1.4 - .5 * d).toFixed(2)})`
-          : 'brightness(.45)';
-        ctx.glow.style.opacity = (S.present ? .22 + .55 * d : 0).toFixed(2);
+          ? `brightness(${(.32 + .5 * light + .3 * d).toFixed(2)}) hue-rotate(${(d * 40).toFixed(0)}deg) blur(${(d * 2.2).toFixed(2)}px) saturate(${(1.3 - .4 * d).toFixed(2)})`
+          : 'brightness(.28)';
+        ctx.glow.style.opacity = (S.present ? .1 + .6 * light : 0).toFixed(2);
         ctx.glow.style.background = 'radial-gradient(50% 30% at 50% 52%, rgba(95,194,42,.7), transparent 72%)';
         S.halo = 0;
       }
     },
     hud: () => [
-      ['偷看次数', S.peeks + ' 次', clamp(S.peeks / 8, 0, 1)],
-      ['我的自评分', S.selfScore.toFixed(1) + ' / 10', S.selfScore / 10],
-      ['镜像畸变', Math.round(clamp(S.distort / 8, 0, 1) * 100) + '%', clamp(S.distort / 8, 0, 1)],
-      ['他人分数', '9.0 / 10']
+      ['视角', S.present ? (Math.abs(S.dev) > .55 ? '侧面 · 你在偷看' : '正面 · 无光') : '无人'],
+      ['折角渗光', (S.envySide || 0) > 1 ? '已渗出 ' + Math.round(S.envySide) + ' 拍' : '尚未渗出', clamp((S.envySide || 0) / 10, 0, 1)],
+      ['镜像', ['完好', '出现裂纹', '开始扭曲', '严重扭曲', '面目全非'][Math.min(4, Math.floor((S.distort || 0) / 2))]],
+      ['自评', '被它拖着走' + (7 - S.selfScore > 0 ? ' −' + (7 - S.selfScore).toFixed(1) : '')]
     ],
     ui: () => `
       <p class="q">镜中是上一位匿名观众的自评：<b>外貌 9.0</b>。你开始时的自评分是 <b>7.0</b>。</p>
@@ -193,8 +228,11 @@ const SINS = [
         setTimeout(() => v.style.opacity = '', 900);
         if (S.peeks >= 8) ctx.log('镜面彻底碎裂 — 你已经看不见自己了');
       });
-      on($('#stage'), 'mousemove', () => S.present = true);
-      on($('#stage'), 'mouseleave', () => S.present = false);
+      on($('#stage'), 'mousemove', e => {
+        const r = $('#stage').getBoundingClientRect();
+        S.dev = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1); S.present = true;
+      });
+      on($('#stage'), 'mouseleave', () => { S.present = false; S.dev = 0; });
     },
     result: () => ({ label: '偷看 / 自我位移', val: `${S.peeks} 次 · Δ−${(7 - S.selfScore).toFixed(1)}`, n: S.peeks })
   },
@@ -217,25 +255,30 @@ const SINS = [
         return g;
       },
       update(ctx) {
-        const hot = S.heat;
+        /* 愤怒 · 按住＝挑衅落进手里：黑红光向内极度压缩；松手瞬间炸开，3s 收回成余烬 */
+        if (S.holdT) S.compress = Math.min(1, (S.compress || 0) + 1 / 90);
+        else S.compress = (S.compress || 0) * .82;
+        if (S.ember > 0) S.ember = Math.max(0, S.ember - 1 / 180);
+        const hot = S.heat, squeeze = S.compress || 0, ember = S.ember || 0;
         const eye = ctx.q('.eye'), cracks = ctx.q('.crack', true);
-        eye.setAttribute('opacity', (.18 + .8 * hot).toFixed(2));
-        eye.setAttribute('r', (26 + 10 * hot + 2.5 * Math.sin(performance.now() / 240)).toFixed(1));
+        eye.setAttribute('opacity', (Math.max(.14, .8 * hot * (1 - .7 * squeeze)) + .5 * ember).toFixed(2));
+        eye.setAttribute('r', Math.max(4, (26 + 10 * hot) * (1 - .62 * squeeze) + 2.5 * Math.sin(performance.now() / 240)).toFixed(1));
         cracks.forEach((c, i) => {
           c.setAttribute('opacity', (.1 + .88 * hot).toFixed(2));
           c.setAttribute('stroke-width', (1.3 + 5 * hot + .7 * Math.sin(performance.now() / 290 + i)).toFixed(1));
         });
         ctx.base.style.filter = `brightness(${(.4 + .65 * hot).toFixed(2)}) saturate(${(1 + .9 * hot).toFixed(2)})`;
-        ctx.glow.style.opacity = (.15 + .75 * hot).toFixed(2);
-        ctx.glow.style.background = 'radial-gradient(46% 24% at 50% 28%, rgba(255,60,48,.85), transparent 70%)';
+        const glowW = Math.max(16, 46 - 30 * squeeze);
+        ctx.glow.style.opacity = ((.15 + .75 * hot) * (1 - .55 * squeeze) + .4 * ember).toFixed(2);
+        ctx.glow.style.background = `radial-gradient(${glowW.toFixed(0)}% ${Math.max(8, 24 - 13 * squeeze).toFixed(0)}% at 50% 28%, rgba(255,60,48,.85), transparent 70%)`;
         ctx.stage.classList.toggle('shake', hot > .7);
       }
     },
     hud: () => [
-      ['怒气值', Math.round(S.heat * 100) + '%', S.heat],
-      ['忍耐时长', S.endure.toFixed(1) + ' / 15s', clamp(S.endure / 15, 0, 1)],
+      ['状态', S.holdT ? '黑红光 · 向内压缩 ' + Math.round((S.compress || 0) * 100) + '%' : (S.ember > 0 ? '余烬 · 缓慢收回中' : S.heat > .85 ? '临界 · 怒火将溢' : '忍耐中'), S.holdT ? (S.compress || 0) : S.heat],
+      ['忍耐', S.endure >= 15 ? '已完成' : '进行中', clamp(S.endure / 15, 0, 1)],
       ['挑衅涌入', S.provokes + ' 条'],
-      ['回击次数', S.strikes + ' 次']
+      ['回击', S.strikes > 0 ? S.strikes + ' 次' : '一次未发']
     ],
     ui: () => `
       <p class="q">弹幕正在涌入。你可以<strong>点掉</strong>它们（每条 −3% 怒气），也可以按下回击。<strong>忍满 15 秒</strong>，怒火就拿不到燃料。</p>
@@ -245,6 +288,24 @@ const SINS = [
       </div>`,
     mount(ctx) {
       const stage = $('#stage');
+      /* 按住 stage ＝ 挑衅落进手里；松手瞬间爆发，3s 余烬 */
+      on(stage, 'pointerdown', e => {
+        if (e.target.closest('button')) return;
+        S.holdT = performance.now(); S.compress = 0;
+      });
+      on(stage, 'pointerup', () => {
+        if (!S.holdT) return;
+        const held = (performance.now() - S.holdT) / 1000; S.holdT = 0;
+        if (held > .25) {
+          ctx.flash.style.background = 'rgba(255,42,30,.6)';
+          ctx.flash.style.transition = 'none'; ctx.flash.style.opacity = .95;
+          requestAnimationFrame(() => { ctx.flash.style.transition = 'opacity 3s cubic-bezier(.16,1,.3,1)'; ctx.flash.style.opacity = 0; });
+          ctx.log(`💥 松手 — 压缩 ${held.toFixed(1)}s 的黑红光骤然炸开，正用 3 秒收回成余烬`);
+          A.noise(.5, .18); A.tone(36, 1.2, 'sine', .2);
+          S.ember = 1; R.wrath = 1;
+        }
+      });
+      on(stage, 'pointerleave', () => { S.holdT = 0; });
       const spawn = () => {
         if (S.overload) return;
         const b = document.createElement('div');
@@ -332,6 +393,25 @@ const SINS = [
         return g;
       },
       update(ctx) {
+        /* 懒惰 · 静止沉降：久无操作，光线性下沉、摊开、变暖变浊，最终瘫在页面底部（白噪音拖长） */
+        const sink = clamp((S.slothIdle || 0) / 25, 0, 1);
+        if (!ctx._sink) { ctx._sink = document.createElement('div'); ctx._sink.className = 'sinklight'; ctx.stage.appendChild(ctx._sink); }
+        ctx._sink.style.opacity = (sink * .85).toFixed(2);
+        ctx._sink.style.bottom = (6 + (1 - sink) * 46) + '%';
+        ctx._sink.style.filter = `blur(${(6 + 22 * sink).toFixed(0)}px)`;
+        ctx._sink.style.background = `radial-gradient(50% 60% at 50% 100%, rgba(${Math.round(210 - 70 * sink)},${Math.round(200 - 70 * sink)},${Math.round(230 - 130 * sink)},.75), transparent 70%)`;
+        if (sink > .08) {
+          if (!ctx._noise) {
+            const c = A.ensure(), len = 2 * c.sampleRate, buf = c.createBuffer(1, len, c.sampleRate), dd = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) dd[i] = Math.random() * 2 - 1;
+            const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+            const g = c.createGain(); g.gain.value = 0;
+            const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 800;
+            src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+            ctx._noise = g;
+          }
+          ctx._noise.gain.value = sink * .1;
+        } else if (ctx._noise) ctx._noise.gain.value = 0;
         const k = clamp(S.tempt / 5, 0, 1) * (S.delegated ? 1 : .72);
         const t = performance.now() / 1000;
         ctx.q('.smoke', true).forEach((s, i) => {
@@ -344,10 +424,9 @@ const SINS = [
       }
     },
     hud: () => [
-      ['已输入字数', S.typed + ' / 40', clamp(S.typed / 40, 0, 1)],
-      ['诱惑弹出', S.tempt + ' / 5 次', clamp(S.tempt / 5, 0, 1)],
-      ['努力值', Math.round((1 - clamp(S.tempt / 5, 0, 1)) * (S.delegated ? 0 : 100)) + '%', S.delegated ? 0 : 1 - clamp(S.tempt / 5, 0, 1)],
-      ['状态', S.wrote ? '自己完成' : S.delegated ? '已委托 AI' : '进行中']
+      ['光的位置', (S.slothIdle || 0) > 20 ? '瘫在页面底部' : (S.slothIdle || 0) > 10 ? '正在下沉摊开' : (S.slothIdle || 0) > 4 ? '微微下沉' : '悬在半空', clamp((S.slothIdle || 0) / 25, 0, 1)],
+      ['色温', (S.slothIdle || 0) > 12 ? '变得浊暖' : '尚且清冷'],
+      ['你的状态', S.wrote ? '自己写完了' : S.delegated ? '已委托 AI' : (S.slothIdle || 0) > 6 ? '一动不动' : '在动']
     ],
     ui: () => `
       <p class="q">用一句话描述<strong>你今天看到的东西</strong>（≥40 字，需真实打字）：</p>
@@ -381,6 +460,9 @@ const SINS = [
         });
         if (S.tempt >= 3) ctx.log(`诱惑第 ${S.tempt} 次弹出 — 按钮越来越大、离你越来越近`);
       }, 3200));
+      const wake = () => { S.slothIdle = 0; };
+      on(document, 'pointermove', wake); on(document, 'keydown', wake); on(document, 'pointerdown', wake);
+      timers.push(setInterval(() => { S.slothIdle = (S.slothIdle || 0) + .25; S.slothIdleMax = Math.max(S.slothIdleMax || 0, S.slothIdle); }, 250));
       on($('#stage'), 'mousemove', () => S.present = true);
       on($('#stage'), 'mouseleave', () => S.present = false);
     },
@@ -407,6 +489,8 @@ const SINS = [
         return g;
       },
       update(ctx) {
+        /* 贪婪 · 抽取越频繁，粒子越亮，环境光被同比吸走（仅极慢回渗） */
+        if (ctx._dim) ctx._dim.style.opacity = ((1 - (S.envLight ?? 1)) * .72).toFixed(2);
         const got = clamp(S.bought / 5, 0, 1);
         const poor = 1 - clamp(S.coin / 100, 0, 1);       // 花得越多 → 越暗
         ctx.dash = (ctx.dash ?? 0) - (1 + got * 3);
@@ -423,10 +507,10 @@ const SINS = [
       }
     },
     hud: () => [
-      ['余额', S.coin + ' 币', clamp(S.coin / 100, 0, 1)],
-      ['已购得', S.bought + ' / 5 项', clamp(S.bought / 5, 0, 1)],
-      ['当前总价', S.prices.reduce((a, b) => a + b, 0).toFixed(0) + ' 币'],
-      ['通胀率', '+12% / 2s']
+      ['环境光', ['还亮着', '暗了一分', '明显被吸走', '只剩微光', '几乎全暗'][Math.min(4, Math.floor((1 - (S.envLight ?? 1)) * 5))], S.envLight ?? 1],
+      ['已抽取', S.bought + ' / 5 项'],
+      ['你的余额', S.coin < 30 ? '所剩无几' : S.coin < 70 ? '过半已付出' : '尚且充裕'],
+      ['通胀', '从未停止']
     ],
     ui: () => `
       <p class="q">五项「商品」正在<strong>实时涨价</strong>。你的 100 枚注意力币买不下全部——先买哪个，就意味着放弃哪个。</p>
@@ -463,6 +547,19 @@ const SINS = [
         if (S.bought < 5 && S.coin < Math.min(...S.prices))
           ctx.log('通胀追上了你 — 剩下的项目你再也买不起了');
       }, 2000));
+      S.envLight = S.envLight ?? 1;
+      const dim = document.createElement('div'); dim.className = 'envdim'; stage.appendChild(dim); ctx._dim = dim;
+      on(stage, 'pointerdown', e => {
+        if (e.target.closest('button')) return;
+        S.envLight = Math.max(.15, S.envLight - .05);
+        const sp = document.createElement('div'); sp.className = 'sneak';
+        const r = stage.getBoundingClientRect();
+        sp.style.left = (e.clientX - r.left) + 'px'; sp.style.top = (e.clientY - r.top) + 'px';
+        stage.appendChild(sp); setTimeout(() => sp.remove(), 1500);
+        A.tone(880 - Math.random() * 180, .08, 'triangle', .05);
+        if (S.envLight <= .2 && !ctx._dimWarned) { ctx._dimWarned = true; ctx.log('环境光几乎被你抽干 — 粒子亮着，脸却看不见了'); }
+      });
+      timers.push(setInterval(() => { S.envLight = Math.min(1, S.envLight + .004); }, 1000));
       on($('#stage'), 'mousemove', () => S.present = true);
       on($('#stage'), 'mouseleave', () => S.present = false);
     },
@@ -489,7 +586,16 @@ const SINS = [
         const k = clamp(S.full / 100, 0, 1);
         const cold = S.overflow;
         const face = ctx.q('.face'), vs = ctx.q('.vessel', true), hui = ctx.q('.hui', true);
-        face.setAttribute('opacity', (cold ? .1 : .12 + .8 * k).toFixed(2));
+        /* 光不膨胀——向内挤压收缩；临界时缩成一粒橙黄点，伴一声沉闷的挤压 */
+        const sc = Math.max(.05, 1 - k * .9);
+        face.setAttribute('transform', `translate(300 560) scale(${sc.toFixed(3)}) translate(-300 -560)`);
+        face.setAttribute('opacity', (cold ? .1 : .12 + .45 * k).toFixed(2));
+        if (k >= .92 && !ctx._thud) {
+          ctx._thud = true;
+          A.tone(64, .55, 'sine', .22); A.noise(.32, .15);
+          ctx.log('挤到极点 — 光缩成一粒橙黄点，沉闷地压在桌心');
+        }
+        if (k < .8) ctx._thud = false;
         vs.forEach((v, i) => v.setAttribute('opacity', (cold ? 0 : (S.full > i * 33 ? .45 + .45 * Math.abs(Math.sin(performance.now() / 420 + i)) : 0)).toFixed(2)));
         hui.forEach((h, i) => h.setAttribute('opacity', (cold ? 0 : (k > .5 ? .22 + .35 * Math.sin(performance.now() / 380 + i * 1.1) : 0)).toFixed(2)));
         ctx.base.style.filter = cold
@@ -500,10 +606,10 @@ const SINS = [
       }
     },
     hud: () => [
-      ['饱腹度', Math.round(S.full) + '%', clamp(S.full / 100, 0, 1)],
-      ['吞咽次数', S.swallows + ' 口'],
-      ['节拍命中率', S.beats ? Math.round(S.hits / S.beats * 100) + '%' : '—', S.beats ? S.hits / S.beats : 0],
-      ['状态', S.overflow ? '已溢出' : '进食中']
+      ['光的形态', S.overflow ? '骤冷 · 溢出' : (S.full >= 92 ? '缩成一粒橙黄点' : S.full > 60 ? '被挤得很小' : '向内收缩中'), clamp(S.full / 100, 0, 1)],
+      ['吞咽', S.swallows + ' 口'],
+      ['节拍', S.beats ? (S.hits / S.beats > .6 ? '咬得住' : '总是慢半拍') : '—'],
+      ['状态', S.overflow ? '整桌骤冷' : '进食中']
     ],
     ui: () => `
       <p class="q">节拍每 <strong>0.9 秒</strong>响一次。听到/看到节拍闪动后 <strong>0.4 秒内</strong>按下「吞咽」。</p>
@@ -569,6 +675,15 @@ const SINS = [
       update(ctx) {
         const d = S.present ? clamp(S.dist, .3, 3) : 3;
         S.minDist = Math.min(S.minDist, d);
+        /* 色欲 · 靠近即退：越过极近阈值，品红柔光迅速退缩变暗并冷却 1.5s——永远差一步 */
+        const locked = performance.now() < (S.retreatLock || 0);
+        if (d < .62 && !locked && S.present) {
+          S.retreatLock = performance.now() + 1500;
+          S.retreats = (S.retreats || 0) + 1;
+          ctx.log('你越过了界线 — 品红柔光迅速退缩。它永远差一步。');
+          A.tone(290, .3, 'triangle', .06);
+        }
+        const shy = locked ? .15 : 1;
         const clarity = clamp((d - .5) / 2.1, 0, 1);          // 越远越清晰（反向）
         S.clarity = lerp(S.clarity, clarity, .08);
         S.desire = lerp(S.desire, 1 - clarity, .06);
@@ -589,19 +704,19 @@ const SINS = [
           pt.setAttribute('opacity', (S.present ? .4 + .5 * beat : 0).toFixed(2));
           pt.setAttribute('stroke', S.restrainWin ? '#c8b0bb' : '#d9d2c6');
         });
-        ctx.q('.pulse').setAttribute('opacity', (S.present ? .12 + .55 * beat * S.clarity : 0).toFixed(2));
+        ctx.q('.pulse').setAttribute('opacity', ((S.present ? .12 + .55 * beat * S.clarity : 0) * shy).toFixed(2));
         ctx.base.style.filter = `brightness(${(.45 + .4 * S.clarity).toFixed(2)}) saturate(${(1 + .4 * S.clarity).toFixed(2)})`;
-        ctx.glow.style.opacity = (.1 + .5 * S.clarity).toFixed(2);
+        ctx.glow.style.opacity = ((.1 + .5 * S.clarity) * shy).toFixed(2);
         ctx.glow.style.background = 'radial-gradient(50% 34% at 50% 50%, rgba(255,77,148,.75), transparent 72%)';
         const w = $('#whisper');
         if (w) { w.style.opacity = S.desire > .3 ? (S.desire - .3) / .7 * .8 : 0; w.textContent = S.desire > .68 ? '再近一点…' : S.desire > .45 ? '你还没看清我' : '…'; }
       }
     },
     hud: () => [
-      ['距离', S.present ? S.dist.toFixed(2) + ' m' : '无人'],
-      ['清晰度', Math.round(S.clarity * 100) + '%', S.clarity],
-      ['欲望值', Math.round(S.desire * 100) + '%', S.desire],
-      ['克制时长', S.restrain.toFixed(1) + ' / 20s', clamp(S.restrain / 20, 0, 1)]
+      ['距离', performance.now() < (S.retreatLock || 0) ? '过于接近 · 它退缩了' : S.present ? (S.dist > 1.35 ? '安全距离之外' : '它开始消散') : '无人'],
+      ['柔光', S.retreats ? '已退缩 ' + S.retreats + ' 次' : '在等你靠近', clamp(S.clarity || 0, 0, 1)],
+      ['清晰度', (S.clarity || 0) > .7 ? '接近看清' : (S.clarity || 0) > .4 ? '半透明' : '几乎看不见', S.clarity || 0],
+      ['克制', S.restrainWin ? '你做到了' : '它还在低语']
     ],
     ui: () => `
       <p class="q">把鼠标移到画面<strong>最上方</strong>＝站得最远；越往下＝越靠近它（它会消散）。</p>
@@ -725,7 +840,7 @@ function loop(now) {
   const dt = (now - lastT) / 1000; lastT = now;
   S.idle += dt;
   const s = SINS[cur], ctx = s._ctx;
-  if (ctx && ctx.stage && ctx.stage.isConnected) { s.fx.update(ctx); updateHud(); }
+  if (ctx && ctx.stage && ctx.stage.isConnected) { s.fx.update(ctx); updateHud(); Ritual.frame(now, dt, ctx, !!S.present); }
   requestAnimationFrame(loop);
 }
 
@@ -763,6 +878,18 @@ function finish() {
   else if (win) { type = '「退开型」'; note = '你在最后一站克住了自己——全场只有少数人做到。你用它想要的方式之外的方式看清了它。'; }
   else { type = '「审慎型」'; note = '你的选择零散而自我一致，没有落入任何一种典型——样本里最难归类的一批人。'; }
   $('#verdict').innerHTML = `<div class="drow"><span>综合画像</span><span>${type}</span></div><p class="muted" style="margin-top:12px">◈ ${note}</p>`;
+  /* 行为叙事判读（终点报告 · 第一部分） */
+  const narr = [];
+  if ((S.maxDwell || 0) > 4) narr.push(`你在傲慢装置前站了 ${Math.round(S.maxDwell)} 拍，影子被一节节拉长——光越亮，你站得越笔直。`);
+  if ((S.envySide || 0) > 2) narr.push(`你在嫉妒装置前侧窥了 ${Math.round(S.envySide)} 拍，却始终没有走回正面。光在你偏头时亮起，在你正对时熄灭。`);
+  if (S.strikes > 0) narr.push(`愤怒的那一站，你回击了 ${S.strikes} 次。每一次松手，黑红光都骤然炸开，再花三秒收回成余烬。`);
+  if ((S.slothIdleMax || 0) > 10) narr.push(`你有 ${Math.round(S.slothIdleMax)} 拍一动不动，光就瘫在了页面底部。`);
+  if ((S.bought || 0) > 0) narr.push(`你抽走了 ${S.bought}/5 项数据，环境光被吸走 ${Math.round((1 - (S.envLight ?? 1)) * 100)}%。粒子越亮，你越看不见自己。`);
+  if (S.overflow) narr.push('你在暴食的节拍里吞到了溢出——整桌骤冷的那一刻，什么味道都没留下。');
+  if ((S.retreats || 0) > 0) narr.push(`你在色欲装置前越界 ${S.retreats} 次，每一次它都退缩。你始终和它差着一步。`);
+  if (narr.length)
+    $('#verdict').innerHTML += '<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px">' +
+      narr.map(tx => `<p class="muted" style="margin:0 0 8px">◈ ${tx}</p>`).join('') + '</div>';
   renderWall(false);
 }
 function loadSamples() { return JSON.parse(localStorage.getItem('sins_lab_samples') || '{"n":1284,"donated":878,"agg":{}}'); }
@@ -808,13 +935,14 @@ window.addEventListener('DOMContentLoaded', () => {
     $('#topsteps').style.display = 'none';
     cur = eIdx; renderStation(eIdx);
     /* 不在视口时暂停渲染循环，避免 7 个内嵌页同时跑 rAF */
-    let vis = true;
+    let vis = true, lastEmb = performance.now();
     if ('IntersectionObserver' in window)
       new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(document.body);
     const _loop = loop;
     requestAnimationFrame(function tick(now) {
+      const dt = Math.min(.1, (now - lastEmb) / 1000); lastEmb = now;
       const s = SINS[cur], ctx = s._ctx;
-      if (ctx && ctx.stage && ctx.stage.isConnected && vis) { s.fx.update(ctx); updateHud(); }
+      if (ctx && ctx.stage && ctx.stage.isConnected && vis) { s.fx.update(ctx); updateHud(); Ritual.frame(now, dt, ctx, !!S.present); }
       requestAnimationFrame(tick);
     });
     document.addEventListener('pointerdown', () => A.ensure(), { once: true });
