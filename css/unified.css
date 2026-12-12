@@ -46,11 +46,11 @@
   --mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
 }
 
-/* ── 海报 = 整站背景：fixed + cover，深色薄纱保证可读 ── */
+/* ── 海报 = 整站背景：scroll + cover，随页面滚动展示，深色薄纱保证可读 ── */
 html {
   background:
     linear-gradient(rgba(20, 18, 15, 0.36), rgba(20, 18, 15, 0.36)),
-    #26221E url("../assets/images/poster.jpg") center / cover no-repeat fixed !important;
+    #26221E url("../assets/images/poster.jpg") center top / 100% auto no-repeat scroll !important;
 }
 body { background: transparent !important; }
 #hero { background: transparent !important; min-height: 100vh; }
