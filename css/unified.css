@@ -643,3 +643,37 @@ html {
 .hero-sin-preview a { width: 38px; height: 38px; opacity: 1; }
 .hero-sin-preview a:hover { opacity: 0.85; }
 .hero-sin-preview { gap: 18px; }
+
+/* ============================================================
+   SHRINE WALL v1212p — 徽章 = 神像互动装置本体
+   徽章卡不再是纯符号，卡内即装置交互 iframe；2 列大卡，4+2+1 居中排布
+   ============================================================ */
+.sin-badge-wall {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+}
+.sin-badge {
+  width: calc(50% - 9px);
+  padding: 26px 18px 18px;
+}
+.sin-badge-app { width: 100%; margin-top: 14px; }
+.sin-badge-app .symbol-apparatus { margin-top: 0; }
+.sin-badge-app .sa-head { padding: 8px 12px; }
+.sin-badge-app .sa-head .sa-tag {
+  font-size: 9px; letter-spacing: 0.18em; color: var(--sc);
+}
+.sin-badge-app .sa-head .sa-gesture { font-size: 9px; }
+.sin-badge-app iframe {
+  height: 620px;
+  border-radius: 0 0 3px 3px;
+}
+.apparatus-fullflow {
+  background: rgba(28, 24, 18, 0.8) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.18) !important;
+}
+@media (max-width: 900px) {
+  .sin-badge { width: 100%; }
+  .sin-badge-app iframe { height: 500px; }
+}
