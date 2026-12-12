@@ -451,8 +451,8 @@ h1, h2, h3, h4, .section-title, .sin-card-name, .symbol-name { font-family: var(
 html {
   background:
     linear-gradient(180deg,
-      rgba(16, 13, 10, 0.42) 0px,
-      rgba(16, 13, 10, 0.42) 1500px,
+      rgba(24, 18, 12, 0.30) 0px,
+      rgba(24, 18, 12, 0.30) 1500px,
       rgba(38, 33, 27, 0.92) 2080px,
       #26221e 2170px),
     #26221e url("../assets/images/poster.jpg") center top / 100% auto no-repeat scroll !important;
