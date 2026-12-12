@@ -63,17 +63,21 @@ body { background: transparent !important; }
 /* ── 晕影 + 雨丝纹理（海报氛围，覆盖全页） ── */
 body::before {
   content: "";
-  position: fixed; inset: 0; z-index: 1999; pointer-events: none;
-  background: radial-gradient(ellipse 130% 95% at 50% 42%, transparent 50%, rgba(12, 11, 9, 0.5) 100%);
+  position: absolute; top: 0; left: 0; right: 0; height: 2600px; z-index: 1999; pointer-events: none;
+  background: radial-gradient(ellipse 130% 95% at 50% 42%, transparent 50%, rgba(12, 11, 9, 0.45) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
 }
 body::after {
   content: "";
-  position: fixed; inset: 0; z-index: 2000; pointer-events: none;
+  position: absolute; top: 0; left: 0; right: 0; height: 2600px; z-index: 2000; pointer-events: none;
   background: repeating-linear-gradient(100deg,
     transparent 0 9px,
     rgba(214, 208, 196, 0.05) 9px 10px,
     transparent 10px 17px,
     rgba(214, 208, 196, 0.035) 17px 18px);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
 }
 
 /* ── 滚动条 / 选区 / 光标 ── */
