@@ -1,17 +1,17 @@
 :root{
-  --bg:#050507;--bg2:#0b0b10;--panel:#101017;--line:rgba(255,255,255,.09);
+  --bg:#1d1914;--bg2:#171310;--panel:#262019;--line:rgba(255,255,255,.09);
   --tx:#e8e6e0;--tx2:#9a97a0;--tx3:#5f5c66;--accent:#c9c4b4;
   --c:#888;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{background:var(--bg);color:var(--tx);font-family:"Noto Serif SC","Songti SC",serif;line-height:1.7}
+html,body{background:var(--bg);color:var(--tx);font-family:"Inter",-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.7}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px)}
 .mono{font-family:"SF Mono",Menlo,Consolas,monospace}
 .wrap{max-width:1180px;margin:0 auto;padding:0 26px}
 
 /* ── 顶栏 ── */
-.top{border-bottom:1px solid var(--line);padding:14px 0;position:sticky;top:0;background:rgba(5,5,7,.92);backdrop-filter:blur(6px);z-index:20}
+.top{border-bottom:1px solid var(--line);padding:14px 0;position:sticky;top:0;background:rgba(29,25,20,.92);backdrop-filter:blur(6px);z-index:20}
 .top .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .brand{font-size:15px;letter-spacing:.06em}
 .brand small{display:block;font-family:Menlo,monospace;font-size:10px;color:var(--tx3);letter-spacing:.24em}
@@ -42,7 +42,7 @@ p.lead{color:var(--tx2);font-size:14.5px;max-width:660px}
 
 /* ── 装置台 ── */
 .stage-grid{display:grid;grid-template-columns:minmax(0,660px) 380px;gap:26px;padding:20px 0 40px;justify-content:center;align-items:start}
-.stage{position:relative;height:min(84vh,860px);aspect-ratio:2/3;max-width:100%;margin:0 auto;background:#000;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:crosshair;user-select:none}
+.stage{position:relative;height:min(84vh,860px);aspect-ratio:2/3;max-width:100%;margin:0 auto;background:#0e0c09;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:crosshair;user-select:none}
 .stage img.base{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .35s ease}
 .stage svg.ov{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none}
 .stage .glow{position:absolute;inset:0;mix-blend-mode:screen;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -153,3 +153,5 @@ body.embed .log{min-height:36px;max-height:88px;margin-top:8px;padding-top:8px}
 .sneak{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,120,.95),rgba(192,138,46,0) 70%);pointer-events:none;z-index:7;animation:snk 1.4s ease-out forwards}
 @keyframes snk{0%{transform:scale(.4);opacity:1}60%{transform:scale(1.5) translateY(-38px);opacity:.85}100%{transform:scale(2.1) translateY(-90px);opacity:0}}
 .envdim{position:absolute;inset:0;background:#050403;pointer-events:none;z-index:5;opacity:0;transition:opacity .8s ease}
+
+.symbol-apparatus{background:#12100c}

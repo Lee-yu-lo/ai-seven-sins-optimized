@@ -71,7 +71,7 @@ const Ritual = {
     }
     this.aw += ((engaged ? 1 : 0) - this.aw) * (1 - Math.exp(-dt / 0.7));
     const breath = .035 * Math.sin(now / 2400);
-    ctx._aware.style.opacity = Math.max(0, (1 - this.aw) * .8 - breath).toFixed(3);
+    ctx._aware.style.opacity = Math.max(0, (1 - this.aw) * .6 - breath).toFixed(3);
   }
 };
 

@@ -445,7 +445,7 @@ h1, h2, h3, h4, .section-title, .sin-card-name, .symbol-name { font-family: var(
   --display-en: 'Cinzel', 'Inter', sans-serif;
 
   /* ── 面板深度重映射 ── */
-  --bg: #26221e;
+  --bg: #2b2620;
   --panel: rgba(29, 25, 20, 0.92);
   --lift: rgba(36, 31, 24, 0.92);
   --border: rgba(255, 255, 255, 0.07);
@@ -457,9 +457,9 @@ html {
     linear-gradient(180deg,
       rgba(24, 18, 12, 0.30) 0px,
       rgba(24, 18, 12, 0.30) 1500px,
-      rgba(38, 33, 27, 0.92) 2080px,
-      #26221e 2170px),
-    #26221e url("../assets/images/poster.jpg") center top / 100% auto no-repeat scroll !important;
+      rgba(43, 38, 32, 0.85) 2080px,
+      #2b2620 2170px),
+    #2b2620 url("../assets/images/poster.jpg") center top / 100% auto no-repeat scroll !important;
 }
 #loader { background: #1d1915 !important; }
 #nav { background: rgba(30, 26, 21, 0.88) !important; border-bottom-color: rgba(255,255,255,0.08) !important; }
@@ -707,3 +707,8 @@ html {
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sc) 50%, transparent));
 }
 .hero-sin-preview a:hover svg { stroke: var(--sc); }
+
+
+/* ── v1212u：徽章装置 iframe 底色并入暖褐面板系统 ── */
+.sin-badge-app .symbol-apparatus, .symbol-apparatus { background: #1d1914 !important; }
+.sin-badge-app iframe, .symbol-apparatus iframe { background: #1d1914 !important; }
