@@ -209,3 +209,196 @@ html.js .revealed { opacity: 1 !important; transform: none !important; }
 
 /* ── 导航防换行 ── */
 #nav a[data-nav], .nav-links a, .nav-logo, .nav-time, .nav-build, .nav-page-link { white-space: nowrap; }
+
+/* ============================================================
+   EXHIBITION v1212l — 论文排版 → 展览视觉
+   1) 字体收敛：Noto Serif SC（中文全部）+ Cinzel（拉丁字标/数字）
+   2) 留白：section 15vh 呼吸、正文 68ch、行高 1.95
+   3) 层级：H1/H2/正文/注释 四级，靠字号字重颜色，不加装饰
+   4) 色彩收口：红仅 章节序号 / 证据竖线 / 导航节点 / 进度条
+   5) 首屏锚点：标题叠层 + SCROLL 提示
+   6) 侧目录 TOC + 顶部进度条（元素由 optimization.js 注入）
+   ============================================================ */
+
+/* ── 字体栈收敛 ── */
+:root {
+  --script: 'Noto Serif SC', 'Songti SC', serif;
+  --mono: 'Cinzel', 'Noto Serif SC', serif;
+}
+html { scroll-behavior: smooth; }
+
+/* ── 四级标题层次 ── */
+.section-title {
+  font-family: var(--serif) !important;
+  font-size: clamp(26px, 2.6vw, 34px) !important;
+  font-weight: 900 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.02em;
+  margin-bottom: 1.1em !important;
+}
+.section-label {
+  font-family: var(--display-en) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.3em !important;
+}
+.section-desc { line-height: 1.9 !important; max-width: 68ch; }
+.section-desc strong { color: var(--wax) !important; }
+
+/* ── 留白：呼吸感 ── */
+.section-dark { padding-top: 15vh !important; padding-bottom: 15vh !important; }
+.section-dark p { line-height: 1.95; }
+.section-inner > p, .manifesto-text p, .about-statement-text p {
+  margin: 1.6em 0;
+  max-width: 68ch;
+}
+.zone-archive > .section-inner { padding: clamp(28px, 5vw, 64px) !important; }
+
+/* ── 证据 / 引用：细竖线分层，不加底色 ── */
+.manifesto-highlight, .about-statement-text blockquote {
+  border-left: 2px solid var(--ember) !important;
+  padding-left: 22px !important;
+  margin: 2.6em 0 !important;
+}
+.zone-archive .manifesto-question { color: var(--wax) !important; }
+.zone-archive .manifesto-text p:first-child::first-letter { color: var(--wax) !important; }
+
+/* ── 色彩收口：卡片红线 → 中性描边，红让位给图像 ── */
+.sin-card, .symbol-card, .file-card, .theory-card, .method-step,
+.outcome-card, .innovation-card, .feasibility-card, .survey-card,
+.refcase-card, .litreview-item, .plan-phase, .refs-category, .exhibition-spec-card {
+  border-top: 1px solid rgba(217, 210, 197, 0.16) !important;
+}
+.rf-group-head { border-left: 2px solid rgba(217, 210, 197, 0.28) !important; }
+.rf-group-head:hover { border-left-color: var(--ember) !important; }
+
+/* ── 首屏锚点：海报上只留 标题叠层 + SCROLL ── */
+#hero { position: relative; }
+#hero .hero-content {
+  display: block !important;
+  position: absolute;
+  left: 6vw; bottom: 12vh;
+  max-width: 640px;
+}
+#hero .hero-content > * { display: none !important; }
+#hero .hero-eyebrow, #hero .hero-title, #hero .hero-title-en,
+#hero .hero-subtitle, #hero .hero-script, #hero .hero-scroll-hint { display: block !important; }
+.hero-eyebrow {
+  font-family: var(--display-en) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.32em !important;
+  color: var(--ember) !important;
+  margin-bottom: 22px !important;
+}
+.hero-title { margin: 0 0 14px !important; }
+.hero-title-line {
+  font-family: var(--serif) !important;
+  font-size: clamp(44px, 6.5vw, 84px) !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+  color: var(--wax) !important;
+  letter-spacing: 0.04em;
+}
+.hero-title-line.glitch::before, .hero-title-line.glitch::after { display: none !important; }
+.hero-title-num { display: none !important; }
+.hero-title-en {
+  font-family: var(--display-en) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.35em !important;
+  text-transform: uppercase;
+  color: var(--text-dim) !important;
+  margin: 0 0 10px !important;
+}
+.hero-subtitle {
+  font-size: 15px !important;
+  letter-spacing: 0.14em !important;
+  color: var(--text-dim) !important;
+  margin: 0 0 26px !important;
+}
+.hero-script {
+  font-family: var(--script) !important;
+  font-style: italic !important;
+  font-size: 19px !important;
+  color: var(--text) !important;
+}
+.hero-script::after { content: "."; color: var(--ember); }
+.hero-scroll-hint {
+  position: fixed;
+  right: 5vw; bottom: 9vh;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.5s ease;
+  z-index: 1800;
+}
+.hero-scroll-hint span {
+  font-family: var(--display-en) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.4em !important;
+  color: var(--text-faint) !important;
+  writing-mode: vertical-rl;
+}
+.hero-scroll-line {
+  width: 1px; height: 42px;
+  background: linear-gradient(180deg, var(--ember), transparent);
+  animation: scrollcue 2.2s ease-in-out infinite;
+  transform-origin: top;
+}
+@keyframes scrollcue {
+  0% { transform: scaleY(0.15); opacity: 0.4; }
+  45% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(0.15); opacity: 0.4; }
+}
+@media (max-width: 760px) {
+  #hero .hero-content { left: 7vw; bottom: 16vh; max-width: 86vw; }
+  .hero-scroll-hint { right: 7vw; bottom: 6vh; }
+}
+
+/* ── 顶部滚动进度条（红，唯一全局进度语义） ── */
+#page-progress {
+  position: fixed; top: 0; left: 0;
+  height: 2px; width: 0;
+  background: var(--ember);
+  z-index: 2200;
+  pointer-events: none;
+}
+
+/* ── 侧边目录：四个节点，当前节砖红长线 ── */
+#toc {
+  position: fixed; right: 26px; top: 50%;
+  transform: translateY(-50%);
+  z-index: 1900;
+  display: flex; flex-direction: column; gap: 18px;
+}
+#toc a {
+  position: relative;
+  display: block;
+  width: 18px; height: 2px;
+  background: rgba(143, 136, 123, 0.55);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+#toc a span {
+  position: absolute; right: 30px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px; letter-spacing: 0.22em;
+  color: var(--text-dim);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+#toc a:hover span, #toc a.on span { opacity: 1; }
+#toc a:hover { background: var(--text-dim); }
+#toc a.on { width: 34px; background: var(--ember); }
+@media (max-width: 900px) { #toc { display: none; } }
+
+/* ── 导航栏降噪 ── */
+.nav-links { gap: 30px; }
+#nav a[data-nav], .nav-links a { font-size: 12px; letter-spacing: 0.08em; }
+
+/* ── v1212l 补丁：正文统一衬线 + 阅读宽度硬上限 ── */
+body { font-family: var(--serif) !important; }
+h1, h2, h3, h4, .section-title, .sin-card-name, .symbol-name { font-family: var(--serif) !important; }
+.section-inner > p, .manifesto-text p, .about-statement-text p, .section-desc {
+  max-width: min(68ch, 700px) !important;
+}

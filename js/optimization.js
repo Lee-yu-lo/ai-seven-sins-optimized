@@ -167,3 +167,66 @@
     revealTargets.forEach(function (t) { t.classList.add('revealed'); });
   }
 })();
+
+/* ============================================================
+   EXHIBITION v1212l — 长页导航层
+   1) 顶部滚动进度条（砖红 2px）
+   2) 右侧极简目录：作品信息 / 研究框架 / 七罪图鉴 / 展览方案
+   3) 首屏 SCROLL 提示滚过首屏后淡出
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* 进度条 */
+  var prog = document.createElement('div');
+  prog.id = 'page-progress';
+  document.body.appendChild(prog);
+
+  /* 侧目录 */
+  var NODES = [
+    ['about', '作品信息'],
+    ['research', '研究框架'],
+    ['sins', '七罪图鉴'],
+    ['exhibition', '展览方案']
+  ];
+  var toc = document.createElement('nav');
+  toc.id = 'toc';
+  toc.setAttribute('aria-label', '页面目录');
+  var tocLinks = {};
+  NODES.forEach(function (n) {
+    var a = document.createElement('a');
+    a.href = '#' + n[0];
+    a.innerHTML = '<span>' + n[1] + '</span>';
+    toc.appendChild(a);
+    tocLinks[n[0]] = a;
+  });
+  document.body.appendChild(toc);
+
+  /* 当前节点高亮：以视口中线为界 */
+  if ('IntersectionObserver' in window) {
+    var secIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          NODES.forEach(function (n) { tocLinks[n[0]].classList.remove('on'); });
+          if (tocLinks[e.target.id]) tocLinks[e.target.id].classList.add('on');
+        }
+      });
+    }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });
+    NODES.forEach(function (n) {
+      var el = document.getElementById(n[0]);
+      if (el) secIO.observe(el);
+    });
+  }
+
+  /* 滚动统一更新：进度条 + SCROLL 提示淡出（挂在既有 scroll 监听上） */
+  var hint = document.querySelector('.hero-scroll-hint');
+  function updateExhibition() {
+    var doc = document.documentElement;
+    var max = (doc.scrollHeight - window.innerHeight) || 1;
+    prog.style.width = (Math.min(1, Math.max(0, window.scrollY / max)) * 100).toFixed(2) + '%';
+    if (hint) hint.style.opacity = window.scrollY > window.innerHeight * 0.55 ? '0' : '1';
+  }
+  window.addEventListener('scroll', updateExhibition, { passive: true });
+  window.addEventListener('resize', updateExhibition);
+  updateExhibition();
+})();
