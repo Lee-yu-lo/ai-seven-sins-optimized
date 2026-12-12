@@ -579,3 +579,67 @@ html {
 #hero .hero-eyebrow::before, #hero .hero-eyebrow::after,
 #hero .hero-title::before, #hero .hero-title::after { display: none !important; }
 #hero .hero-eyebrow { border: none !important; padding: 0 !important; }
+
+/* ============================================================
+   PROTAGONIST v1212n — 七罪符号升级为视觉主角
+   1) 首屏：一句宣言 + 七罪符号预览条（点击跳图鉴墙）
+   2) 徽章墙：符号放大、加编号，强化图鉴感
+   3) 作品信息区同样卡片化
+   ============================================================ */
+
+/* ── 首屏符号预览条 ── */
+#hero .hero-content .hero-sin-preview { display: flex !important; }
+.hero-sin-preview {
+  align-items: center;
+  gap: 16px;
+  margin-top: 30px !important;
+}
+.hero-sin-preview a {
+  display: block;
+  width: 34px; height: 34px;
+  opacity: 0.78;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.hero-sin-preview a:hover { opacity: 1; transform: translateY(-2px); }
+.hero-sin-preview svg { width: 100%; height: 100%; stroke: var(--sc); }
+.hero-sin-preview .sp-sep {
+  width: 1px; height: 18px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ── 徽章墙：主角级存在感 ── */
+.sin-badge-wall { gap: 16px; }
+.sin-badge {
+  position: relative;
+  padding: 30px 14px 20px;
+}
+.sin-badge-mark { width: 100px; height: 100px; }
+.sin-badge::before {
+  content: attr(data-num);
+  position: absolute;
+  top: 10px; left: 12px;
+  font-family: var(--display-en);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--text-faint);
+}
+.sin-badge:hover::before { color: var(--sc); }
+
+/* ── 作品信息区卡片化 ── */
+#about > .section-inner {
+  background: rgba(16, 18, 28, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 4px;
+  padding: clamp(28px, 4.5vw, 64px) !important;
+}
+@media (max-width: 760px) {
+  .hero-sin-preview { gap: 10px; }
+  .hero-sin-preview a { width: 26px; height: 26px; }
+}
+
+/* ── v1212n 补丁：折叠层强制隐藏（跨浏览器稳态） + 预览条增强 ── */
+.symbol-archive:not([open]) > *:not(summary) { display: none !important; visibility: hidden !important; }
+.symbol-archive:not([open]) { overflow: hidden; }
+.hero-sin-preview a { width: 38px; height: 38px; opacity: 1; }
+.hero-sin-preview a:hover { opacity: 0.85; }
+.hero-sin-preview { gap: 18px; }

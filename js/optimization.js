@@ -230,3 +230,35 @@
   window.addEventListener('resize', updateExhibition);
   updateExhibition();
 })();
+
+/* ============================================================
+   PROTAGONIST v1212n — 首屏七罪符号预览条
+   从徽章墙克隆 7 枚符号 SVG（单一来源），挂在首屏宣言下方，
+   点击跳转图鉴墙。数据 --sc 与徽章墙同源。
+   ============================================================ */
+(function () {
+  'use strict';
+  var content = document.querySelector('#hero .hero-content');
+  var wall = document.querySelector('.sin-badge-wall');
+  if (!content || !wall) return;
+
+  var bar = document.createElement('div');
+  bar.className = 'hero-sin-preview';
+  bar.setAttribute('aria-label', '七罪符号预览');
+  var badges = wall.querySelectorAll('.sin-badge');
+  badges.forEach(function (b, i) {
+    if (i > 0) {
+      var sep = document.createElement('i');
+      sep.className = 'sp-sep';
+      bar.appendChild(sep);
+    }
+    var a = document.createElement('a');
+    a.href = '#symbols';
+    a.style.setProperty('--sc', getComputedStyle(b).getPropertyValue('--sc').trim() || 'rgba(255,255,255,0.6)');
+    a.title = (b.querySelector('.sin-badge-label b') || {}).textContent || '';
+    var svg = b.querySelector('svg');
+    if (svg) a.appendChild(svg.cloneNode(true));
+    bar.appendChild(a);
+  });
+  content.appendChild(bar);
+})();
